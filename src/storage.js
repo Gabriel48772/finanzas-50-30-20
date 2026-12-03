@@ -16,6 +16,7 @@ const INITIAL_STATE = {
   metasAhorro: [],
   gastosRecurrentes: [],
   prioridadesGasto: [],
+  sueldoRegistros: [],
   categoriaReglas: {},
   configuracion: { ...DEFAULT_CONFIG },
 };
@@ -30,6 +31,9 @@ function normalizeState(parsed = {}) {
       : [],
     prioridadesGasto: Array.isArray(parsed.prioridadesGasto)
       ? parsed.prioridadesGasto
+      : [],
+    sueldoRegistros: Array.isArray(parsed.sueldoRegistros)
+      ? parsed.sueldoRegistros
       : [],
     categoriaReglas:
       parsed.categoriaReglas && typeof parsed.categoriaReglas === "object"

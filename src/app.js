@@ -927,6 +927,289 @@ export function createApp(options = {}) {
     res.json({ mensaje: "Meta de ahorro eliminada.", meta: deleted });
   });
 
+  // --- Apartado Sueldo y Guardias (estilo Notion) ---
+  const GUARDIA_TIPOS = [
+    "Guardia de fin de semana",
+    "Guardia nocturna",
+    "Guardia completa",
+    "Horas extras",
+    "Actividad especial",
+    "BONO",
+    "SUELDO",
+    "CESTA TICKET",
+  ];
+
+  function buildSueldoResponse(state, mesFilter) {
+    const allRows = state.sueldoRegistros || [];
+    const mesesSet = new Set(allRows.map((r) => r.mes).filter(Boolean));
+    const rows = mesFilter ? allRows.filter((r) => r.mes === mesFilter) : allRows;
+
+    const sorted = [...rows].sort((a, b) => {
+      if (a.fechaInicio && b.fechaInicio) {
+        return a.fechaInicio.localeCompare(b.fechaInicio);
+      }
+      if (a.fechaInicio) return -1;
+      if (b.fechaInicio) return 1;
+      return String(a.creadoEn || "").localeCompare(String(b.creadoEn || ""));
+    });
+
+    const sumaGuardias = round2(sorted.reduce((acc, r) => acc + (Number(r.guardiasMonto) || 0), 0));
+    const sumaSueldo1 = round2(sorted.reduce((acc, r) => acc + (Number(r.sueldo1) || 0), 0));
+    const sumaSueldo2 = round2(sorted.reduce((acc, r) => acc + (Number(r.sueldo2) || 0), 0));
+    const totalPagado = round2(
+      sorted
+        .filter((r) => r.pagado === "PAGADO")
+        .reduce((acc, r) => acc + (Number(r.guardiasMonto) || 0), 0)
+    );
+    const totalEnEspera = round2(sumaGuardias - totalPagado);
+
+    return {
+      mes: mesFilter || null,
+      tiposGuardia: GUARDIA_TIPOS,
+      mesesDisponibles: Array.from(mesesSet).sort().reverse(),
+      registros: sorted,
+      totales: {
+        cantidad: sorted.length,
+        sumaGuardias,
+        sumaSueldo1,
+        sumaSueldo2,
+        totalPagado,
+        totalEnEspera,
+      },
+    };
+  }
+
+  app.get("/api/sueldo", requireAuth, async (req, res) => {
+    const mes = validateOptionalMonthFilter(req.query.mes);
+    const state = await req.storage.read();
+    res.json(buildSueldoResponse(state, mes));
+  });
+
+  app.post("/api/sueldo", requireAuth, async (req, res) => {
+    const {
+      mes,
+      guardia,
+      fechaInicio = null,
+      fechaFin = null,
+      guardiasMonto,
+      sueldo1,
+      sueldo2 = 0,
+      pagado = "EN ESPERA",
+      nombre = "",
+    } = req.body || {};
+
+    if (!guardia || !GUARDIA_TIPOS.includes(guardia)) {
+      return res.status(400).json({
+        error: `El campo 'guardia' debe ser uno de: ${GUARDIA_TIPOS.join(", ")}.`,
+      });
+    }
+    if (!["EN ESPERA", "PAGADO"].includes(pagado)) {
+      return res.status(400).json({ error: "El campo 'pagado' debe ser 'EN ESPERA' o 'PAGADO'." });
+    }
+
+    const start = fechaInicio ? parseDateISO(fechaInicio) : null;
+    const end = fechaFin ? parseDateISO(fechaFin) : null;
+    if (start && end && end < start) {
+      return res.status(400).json({ error: "La fecha fin no puede ser anterior a la fecha inicio." });
+    }
+
+    const mesValido =
+      validateOptionalMonthFilter(mes) ||
+      (start ? start.slice(0, 7) : new Date().toISOString().slice(0, 7));
+
+    const montoTotal = parsePositiveAmount(guardiasMonto, "guardiasMonto");
+    const s2 = Number(sueldo2) || 0;
+    const s1 = sueldo1 !== undefined && sueldo1 !== "" && sueldo1 !== null ? Number(sueldo1) : round2(montoTotal - s2);
+    if (!Number.isFinite(s1) || s1 < 0 || !Number.isFinite(s2) || s2 < 0) {
+      return res.status(400).json({ error: "'sueldo1' y 'sueldo2' deben ser números mayores o iguales a 0." });
+    }
+
+    let creado;
+    let resumenSueldo;
+    await req.storage.update((state) => {
+      creado = {
+        id: crypto.randomUUID(),
+        mes: mesValido,
+        guardia,
+        fechaInicio: start,
+        fechaFin: end,
+        guardiasMonto: montoTotal,
+        sueldo1: round2(s1),
+        sueldo2: round2(s2),
+        pagado,
+        nombre: String(nombre || "").trim(),
+        creadoEn: new Date().toISOString(),
+      };
+      state.sueldoRegistros.push(creado);
+      resumenSueldo = buildSueldoResponse(state, mesValido);
+      return state;
+    });
+
+    res.status(201).json({
+      mensaje: `Registro '${guardia}' agregado a Sueldo ${mesValido}.`,
+      registro: creado,
+      ...resumenSueldo,
+    });
+  });
+
+  app.patch("/api/sueldo/:id", requireAuth, async (req, res) => {
+    const body = req.body || {};
+    let updated = null;
+
+    await req.storage.update((state) => {
+      const reg = state.sueldoRegistros.find((r) => r.id === req.params.id);
+      if (!reg) return state;
+
+      if (body.guardia !== undefined) {
+        if (!GUARDIA_TIPOS.includes(body.guardia)) {
+          const err = new Error(`Guardia inválida: ${body.guardia}`);
+          err.status = 400;
+          throw err;
+        }
+        reg.guardia = body.guardia;
+      }
+      if (body.pagado !== undefined) {
+        if (!["EN ESPERA", "PAGADO"].includes(body.pagado)) {
+          const err = new Error("El campo 'pagado' debe ser 'EN ESPERA' o 'PAGADO'.");
+          err.status = 400;
+          throw err;
+        }
+        reg.pagado = body.pagado;
+      }
+      if (body.fechaInicio !== undefined) {
+        reg.fechaInicio = body.fechaInicio ? parseDateISO(body.fechaInicio) : null;
+      }
+      if (body.fechaFin !== undefined) {
+        reg.fechaFin = body.fechaFin ? parseDateISO(body.fechaFin) : null;
+      }
+      if (body.guardiasMonto !== undefined) {
+        reg.guardiasMonto = parsePositiveAmount(body.guardiasMonto, "guardiasMonto");
+      }
+      if (body.sueldo1 !== undefined) {
+        reg.sueldo1 = round2(Math.max(0, Number(body.sueldo1) || 0));
+      }
+      if (body.sueldo2 !== undefined) {
+        reg.sueldo2 = round2(Math.max(0, Number(body.sueldo2) || 0));
+      }
+      if (body.nombre !== undefined) {
+        reg.nombre = String(body.nombre || "").trim();
+      }
+      reg.actualizadoEn = new Date().toISOString();
+      updated = reg;
+      return state;
+    });
+
+    if (!updated) {
+      return res.status(404).json({ error: "Registro de sueldo no encontrado." });
+    }
+    res.json({ mensaje: "Registro actualizado.", registro: updated });
+  });
+
+  app.delete("/api/sueldo/:id", requireAuth, async (req, res) => {
+    let deleted = null;
+    await req.storage.update((state) => {
+      const idx = state.sueldoRegistros.findIndex((r) => r.id === req.params.id);
+      if (idx !== -1) {
+        [deleted] = state.sueldoRegistros.splice(idx, 1);
+      }
+      return state;
+    });
+
+    if (!deleted) {
+      return res.status(404).json({ error: "Registro de sueldo no encontrado." });
+    }
+    res.json({ mensaje: "Registro de sueldo eliminado.", registro: deleted });
+  });
+
+  app.post("/api/sueldo/cobrar", requireAuth, async (req, res) => {
+    const {
+      mes,
+      bloque = "sueldo1",
+      autoApartar20 = true,
+      marcarPagado = true,
+    } = req.body || {};
+
+    const mesValido = validateOptionalMonthFilter(mes) || new Date().toISOString().slice(0, 7);
+    if (!["sueldo1", "sueldo2", "total"].includes(bloque)) {
+      return res.status(400).json({ error: "El campo 'bloque' debe ser 'sueldo1', 'sueldo2' o 'total'." });
+    }
+
+    let montoCobrado = 0;
+    let ingresoCreado;
+    let plan503020;
+
+    await req.storage.update((state) => {
+      const rows = (state.sueldoRegistros || []).filter((r) => r.mes === mesValido);
+      const getVal = (r) =>
+        bloque === "sueldo1"
+          ? Number(r.sueldo1) || 0
+          : bloque === "sueldo2"
+            ? Number(r.sueldo2) || 0
+            : Number(r.guardiasMonto) || 0;
+
+      const rowsConMonto = rows.filter((r) => getVal(r) > 0);
+      montoCobrado = round2(rowsConMonto.reduce((acc, r) => acc + getVal(r), 0));
+
+      if (montoCobrado <= 0) {
+        const err = new Error(`No hay monto acumulado en '${bloque}' para ${mesValido}.`);
+        err.status = 400;
+        throw err;
+      }
+
+      const freq = bloque === "total" ? "mensual" : "quincenal";
+      plan503020 = calculate503020Plan(montoCobrado, state, { frecuencia: freq });
+      const labelBloque = bloque === "sueldo1" ? "Sueldo 1" : bloque === "sueldo2" ? "Sueldo 2" : "Sueldo Total";
+      const fechaHoy = new Date().toISOString().slice(0, 10);
+
+      ingresoCreado = {
+        id: crypto.randomUUID(),
+        monto: montoCobrado,
+        descripcion: `${labelBloque} (${mesValido})`,
+        fecha: fechaHoy,
+        frecuencia: freq,
+        distribucion503020: {
+          necesidades: plan503020.division.necesidades.montoAsignado,
+          deseos: plan503020.division.deseos.montoAsignado,
+          ahorro: plan503020.division.ahorro.montoAsignado,
+        },
+        creadoEn: new Date().toISOString(),
+      };
+      state.ingresos.push(ingresoCreado);
+
+      if (autoApartar20 === true) {
+        const ahorro20 = plan503020.division.ahorro.montoAsignado;
+        const alloc = allocateSavingsToGoals(ahorro20, state.metasAhorro);
+        for (const item of alloc.distribucionMetas) {
+          const meta = state.metasAhorro.find((m) => m.id === item.metaId);
+          if (meta) meta.montoActual = round2((meta.montoActual || 0) + item.montoSugerido);
+        }
+        if (alloc.fondoEmergenciaYAhorroLibre > 0) {
+          state.gastos.push({
+            id: crypto.randomUUID(),
+            monto: alloc.fondoEmergenciaYAhorroLibre,
+            categoria: "ahorro",
+            etiqueta: "Ahorro General",
+            tipo: BUCKETS.AHORRO,
+            descripcion: `Ahorro automático 20% (${ingresoCreado.descripcion})`,
+            fecha: fechaHoy,
+            creadoEn: new Date().toISOString(),
+          });
+        }
+      }
+
+      if (marcarPagado === true && bloque === "total") {
+        for (const r of rowsConMonto) r.pagado = "PAGADO";
+      }
+      return state;
+    });
+
+    res.status(201).json({
+      mensaje: `Cobro de ${montoCobrado} enviado al método 50/30/20.`,
+      ingreso: ingresoCreado,
+      planGuiado503020: plan503020,
+    });
+  });
+
   // Exportar respaldo por usuario
   app.get("/api/exportar", requireAuth, async (req, res) => {
     const formato = String(req.query.formato || "json").toLowerCase();
@@ -971,6 +1254,7 @@ export function createApp(options = {}) {
         state.metasAhorro = [];
         state.gastosRecurrentes = [];
         state.prioridadesGasto = [];
+        state.sueldoRegistros = [];
       }
       return state;
     });

@@ -116,6 +116,43 @@
       border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
+    .nav-switcher { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .nav-switcher button { width: auto; margin: 0; padding: 10px 16px; }
+    .g-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+    .g-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .g-fin-semana { background: rgba(180, 130, 90, 0.22); color: #e2b997; }
+    .g-fin-semana .g-dot { background: #c98a5b; }
+    .g-nocturna { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    .g-nocturna .g-dot { background: #34d399; }
+    .g-completa { background: rgba(251, 191, 36, 0.2); color: #fcd34d; }
+    .g-completa .g-dot { background: #fbbf24; }
+    .g-extras { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .g-extras .g-dot { background: #38bdf8; }
+    .g-especial { background: rgba(148, 163, 184, 0.22); color: #cbd5e1; }
+    .g-especial .g-dot { background: #94a3b8; }
+    .g-red { background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
+    .g-red .g-dot { background: #f87171; }
+    .status-btn { cursor: pointer; border: none; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; width: auto; margin: 0; }
+    .status-espera { background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
+    .status-pagado { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+    .suma-row {
+      display: flex; flex-wrap: wrap; gap: 16px; justify-content: flex-end;
+      padding: 12px; background: var(--surface-2); border-radius: 8px; margin-top: 10px;
+      font-size: 0.92rem; border: 1px solid var(--border);
+    }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 10px;
+    }
+    .cal-head { text-align: center; font-size: 0.75rem; color: var(--muted); font-weight: 600; padding: 4px 0; }
+    .cal-cell {
+      min-height: 76px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px; font-size: 0.75rem;
+    }
+    .cal-day { font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .cal-tag { display: block; border-radius: 4px; padding: 2px 4px; margin-bottom: 2px; font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -188,6 +225,100 @@
         </div>
       </header>
 
+      <!-- Botón adicional para entrar al apartado de Sueldo y Guardias (estilo Notion) -->
+      <div class="nav-switcher">
+        <button id="navPanelBtn" type="button" onclick="cambiarVistaPrincipal('panel')">📊 Panel 50/30/20 y Gastos</button>
+        <button id="navSueldoBtn" type="button" class="secondary" onclick="cambiarVistaPrincipal('sueldo')">💰 Sueldo y Guardias (Notion)</button>
+      </div>
+
+      <!-- Apartado Sueldo y Guardias -->
+      <div id="sueldoView" class="hidden">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <div>
+              <h2 id="sueldoTitulo" style="margin:0;">SUELDO DEL MES 💰</h2>
+              <div class="subtitle">Registra tus guardias, bonos y quincenas (Sueldo 1 y Sueldo 2) y envíalos directo al método 50/30/20</div>
+            </div>
+            <div class="toolbar">
+              <input id="sueldoMes" type="month" onchange="cargarSueldo()" />
+              <button type="button" class="mini secondary" onclick="cambiarSubVistaSueldo('tabla')">📋 Tabla</button>
+              <button type="button" class="mini secondary" onclick="cambiarSubVistaSueldo('calendario')">📅 Vista de calendario</button>
+              <button type="button" class="mini secondary" onclick="cargarPlantillaSueldoBase()">+ Base (Bono + Sueldo)</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="sueldoKpis"></div>
+
+          <div class="row-3">
+            <div>
+              <label>Guardias / Concepto</label>
+              <select id="sGuardia">
+                <option value="Guardia de fin de semana">Guardia de fin de semana</option>
+                <option value="Guardia nocturna">Guardia nocturna</option>
+                <option value="Guardia completa">Guardia completa</option>
+                <option value="Horas extras">Horas extras</option>
+                <option value="Actividad especial">Actividad especial</option>
+                <option value="BONO">BONO</option>
+                <option value="SUELDO">SUELDO</option>
+                <option value="CESTA TICKET">CESTA TICKET</option>
+              </select>
+            </div>
+            <div>
+              <label>Fecha inicio (opcional)</label>
+              <input id="sFechaInicio" type="date" />
+            </div>
+            <div>
+              <label>Fecha fin (rango opcional)</label>
+              <input id="sFechaFin" type="date" />
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div>
+              <label>GUARDIAS / Monto total</label>
+              <input id="sMonto" type="number" step="0.01" placeholder="Ej: 50" oninput="autocompletarSueldo1()" />
+            </div>
+            <div>
+              <label>SUELDO 1 (1ra parte)</label>
+              <input id="sSueldo1" type="number" step="0.01" placeholder="Auto = Total - Sueldo 2" />
+            </div>
+            <div>
+              <label>SUELDO 2 (2da parte)</label>
+              <input id="sSueldo2" type="number" step="0.01" value="0" oninput="autocompletarSueldo1()" />
+            </div>
+          </div>
+
+          <div class="row-3" style="align-items:end;">
+            <div>
+              <label>PAGADO</label>
+              <select id="sPagado">
+                <option value="EN ESPERA">EN ESPERA</option>
+                <option value="PAGADO">PAGADO</option>
+              </select>
+            </div>
+            <div>
+              <label>Nombre / Nota (opcional)</label>
+              <input id="sNombre" type="text" placeholder="Ej: Guardia turno noche" />
+            </div>
+            <div>
+              <button type="button" onclick="agregarRegistroSueldo()">+ Nuevo registro</button>
+            </div>
+          </div>
+
+          <div id="sueldoTablaWrap" style="margin-top:12px;"></div>
+          <div id="sueldoCalendarioWrap" class="hidden" style="margin-top:12px;"></div>
+          <div id="sueldoSumaBar" class="suma-row"></div>
+
+          <div class="toolbar" style="margin-top:14px;">
+            <button type="button" class="mini" onclick="cobrarSueldoAl503020('sueldo1')">Enviar SUELDO 1 al 50/30/20</button>
+            <button type="button" class="mini" onclick="cobrarSueldoAl503020('sueldo2')">Enviar SUELDO 2 al 50/30/20</button>
+            <button type="button" class="mini secondary" onclick="cobrarSueldoAl503020('total')">Enviar SUMA TOTAL al 50/30/20</button>
+          </div>
+          <div id="sueldoPlanResultado"></div>
+        </div>
+      </div>
+
+      <div id="panelView">
       <div class="kpi-grid" id="kpis"></div>
 
       <!-- Apartado dedicado para especificar manualmente en qué gastas más -->
@@ -346,6 +477,7 @@
       <div class="card">
         <h2>Últimos Gastos Registrados</h2>
         <div id="ultimosGastos"></div>
+      </div>
       </div>
     </div>
   </div>
@@ -667,10 +799,60 @@
             saveState(user.id, st);
             return { ok: true };
           }
+          if (cleanPath === "/api/sueldo" && method === "GET") {
+            const mes = params.get("mes");
+            const all = st.sueldoRegistros || [];
+            const rows = (mes ? all.filter((r) => r.mes === mes) : all).sort((a, b) => (a.fechaInicio || "9999").localeCompare(b.fechaInicio || "9999"));
+            const sumaGuardias = round2(rows.reduce((a, r) => a + (Number(r.guardiasMonto) || 0), 0));
+            const sumaSueldo1 = round2(rows.reduce((a, r) => a + (Number(r.sueldo1) || 0), 0));
+            const sumaSueldo2 = round2(rows.reduce((a, r) => a + (Number(r.sueldo2) || 0), 0));
+            const totalPagado = round2(rows.filter((r) => r.pagado === "PAGADO").reduce((a, r) => a + (Number(r.guardiasMonto) || 0), 0));
+            return { mes, registros: rows, totales: { cantidad: rows.length, sumaGuardias, sumaSueldo1, sumaSueldo2, totalPagado, totalEnEspera: round2(sumaGuardias - totalPagado) } };
+          }
+          if (cleanPath === "/api/sueldo" && method === "POST") {
+            st.sueldoRegistros = st.sueldoRegistros || [];
+            const mTot = round2(body.guardiasMonto);
+            const s2 = round2(Number(body.sueldo2) || 0);
+            const s1 = body.sueldo1 !== undefined && body.sueldo1 !== "" ? round2(body.sueldo1) : round2(mTot - s2);
+            st.sueldoRegistros.push({ id: crypto.randomUUID(), mes: body.mes || new Date().toISOString().slice(0, 7), guardia: body.guardia, fechaInicio: body.fechaInicio || null, fechaFin: body.fechaFin || null, guardiasMonto: mTot, sueldo1: s1, sueldo2: s2, pagado: body.pagado || "EN ESPERA", nombre: body.nombre || "" });
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath === "/api/sueldo/cobrar" && method === "POST") {
+            const mes = body.mes || new Date().toISOString().slice(0, 7);
+            const rows = (st.sueldoRegistros || []).filter((r) => r.mes === mes);
+            const getV = (r) => body.bloque === "sueldo1" ? Number(r.sueldo1) || 0 : body.bloque === "sueldo2" ? Number(r.sueldo2) || 0 : Number(r.guardiasMonto) || 0;
+            const monto = round2(rows.reduce((a, r) => a + getV(r), 0));
+            if (monto <= 0) throw new Error("No hay monto acumulado en ese bloque.");
+            const plan = computePlan(monto, st, body.bloque === "total" ? "mensual" : "quincenal");
+            st.ingresos.push({ id: crypto.randomUUID(), monto, descripcion: `${body.bloque.toUpperCase()} (${mes})`, fecha: new Date().toISOString().slice(0, 10) });
+            if (body.autoApartar20) {
+              const aho20 = plan.division.ahorro.montoAsignado;
+              const pend = st.metasAhorro.filter((m) => m.montoObjetivo > m.montoActual);
+              if (pend.length > 0) pend[0].montoActual = round2(pend[0].montoActual + aho20);
+              else st.gastos.push({ id: crypto.randomUUID(), monto: aho20, categoria: "ahorro", etiqueta: "Ahorro General", tipo: "ahorro", descripcion: "Ahorro automático 20%", fecha: new Date().toISOString().slice(0, 10) });
+            }
+            if (body.bloque === "total") rows.forEach((r) => { r.pagado = "PAGADO"; });
+            saveState(user.id, st);
+            return { planGuiado503020: plan };
+          }
+          if (cleanPath.startsWith("/api/sueldo/") && method === "PATCH") {
+            const id = cleanPath.split("/").pop();
+            const r = (st.sueldoRegistros || []).find((x) => x.id === id);
+            if (r) Object.assign(r, body);
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath.startsWith("/api/sueldo/") && method === "DELETE") {
+            const id = cleanPath.split("/").pop();
+            st.sueldoRegistros = (st.sueldoRegistros || []).filter((x) => x.id !== id);
+            saveState(user.id, st);
+            return { ok: true };
+          }
           if (cleanPath === "/api/reiniciar" && method === "POST") {
             st.ingresos = [];
             if (body.alcance === "todo") {
-              st.gastos = []; st.metasAhorro = []; st.gastosRecurrentes = []; st.prioridadesGasto = [];
+              st.gastos = []; st.metasAhorro = []; st.gastosRecurrentes = []; st.prioridadesGasto = []; st.sueldoRegistros = [];
             }
             saveState(user.id, st);
             return { ok: true };
@@ -1067,6 +1249,181 @@
     }
     async function aplicarRecurrente(id) { await api(`/api/gastos-recurrentes/${id}/registrar`, { method: "POST", body: JSON.stringify({}) }); await cargarTodo(); }
     async function eliminarRecurrente(id) { await api(`/api/gastos-recurrentes/${id}`, { method: "DELETE" }); await cargarTodo(); }
+
+    // --- Lógica del Apartado Sueldo y Guardias (estilo Notion) ---
+    let vistaPrincipal = "panel";
+    let subVistaSueldo = "tabla";
+    const MESES_ES = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+
+    function cambiarVistaPrincipal(vista) {
+      vistaPrincipal = vista;
+      document.getElementById("panelView").classList.toggle("hidden", vista !== "panel");
+      document.getElementById("sueldoView").classList.toggle("hidden", vista !== "sueldo");
+      document.getElementById("navPanelBtn").classList.toggle("secondary", vista !== "panel");
+      document.getElementById("navSueldoBtn").classList.toggle("secondary", vista !== "sueldo");
+      if (vista === "sueldo") cargarSueldo();
+    }
+
+    function cambiarSubVistaSueldo(sub) {
+      subVistaSueldo = sub;
+      document.getElementById("sueldoTablaWrap").classList.toggle("hidden", sub !== "tabla");
+      document.getElementById("sueldoCalendarioWrap").classList.toggle("hidden", sub !== "calendario");
+    }
+
+    function badgeClassForGuardia(g) {
+      if (g === "Guardia de fin de semana") return "g-fin-semana";
+      if (g === "Guardia nocturna") return "g-nocturna";
+      if (g === "Guardia completa") return "g-completa";
+      if (g === "Horas extras") return "g-extras";
+      if (g === "Actividad especial") return "g-especial";
+      return "g-red";
+    }
+
+    function formatFechaNotion(inicio, fin) {
+      if (!inicio) return "-";
+      const f = (iso) => {
+        const [y, m, d] = iso.split("-").map(Number);
+        return `${d} de ${MESES_ES[m - 1].toLowerCase()} de ${y}`;
+      };
+      return fin ? `${f(inicio)} → ${f(fin)}` : f(inicio);
+    }
+
+    function autocompletarSueldo1() {
+      const total = Number(document.getElementById("sMonto").value || 0);
+      const s2 = Number(document.getElementById("sSueldo2").value || 0);
+      if (total > 0) {
+        document.getElementById("sSueldo1").value = Math.max(0, total - s2).toFixed(2);
+      }
+    }
+
+    async function cargarSueldo() {
+      const inputMes = document.getElementById("sueldoMes");
+      if (!inputMes.value) {
+        inputMes.value = new Date().toISOString().slice(0, 7);
+      }
+      const mes = inputMes.value;
+      const [anio, mIdx] = mes.split("-").map(Number);
+      document.getElementById("sueldoTitulo").textContent = `SUELDO DE ${MESES_ES[mIdx - 1]} ${anio} 💰`;
+
+      const data = await api(`/api/sueldo?mes=${encodeURIComponent(mes)}`);
+      const t = data.totales;
+      document.getElementById("sueldoKpis").innerHTML = `
+        <div class="kpi"><div class="label">SUMA GUARDIAS + SUELDO</div><div class="value">${SIMBOLO}${fmt(t.sumaGuardias)}</div></div>
+        <div class="kpi"><div class="label">SUMA SUELDO 1</div><div class="value" style="color:var(--accent)">${SIMBOLO}${fmt(t.sumaSueldo1)}</div></div>
+        <div class="kpi"><div class="label">SUMA SUELDO 2</div><div class="value" style="color:var(--amber)">${SIMBOLO}${fmt(t.sumaSueldo2)}</div></div>
+        <div class="kpi"><div class="label">Pagado / En Espera</div><div class="value" style="color:var(--green)">${SIMBOLO}${fmt(t.totalPagado)} / ${SIMBOLO}${fmt(t.totalEnEspera)}</div></div>
+      `;
+
+      const rows = data.registros || [];
+      document.getElementById("sueldoTablaWrap").innerHTML = rows.length === 0
+        ? `<p class="subtitle">No hay guardias o sueldos registrados en este mes. Agrega uno arriba o pulsa "+ Base (Bono + Sueldo)".</p>`
+        : `<table>
+            <thead>
+              <tr><th>Guardias</th><th>Fecha</th><th>GUARDIAS</th><th>SUELDO 1</th><th>SUELDO 2</th><th>PAGADO</th><th>Nombre</th><th></th></tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td><span class="g-badge ${badgeClassForGuardia(r.guardia)}"><span class="g-dot"></span>${r.guardia}</span></td>
+                  <td>${formatFechaNotion(r.fechaInicio, r.fechaFin)}</td>
+                  <td>${SIMBOLO}${fmt(r.guardiasMonto)}</td>
+                  <td>${r.sueldo1 > 0 ? `${SIMBOLO}${fmt(r.sueldo1)}` : ""}</td>
+                  <td>${r.sueldo2 > 0 ? `${SIMBOLO}${fmt(r.sueldo2)}` : ""}</td>
+                  <td><button type="button" class="status-btn ${r.pagado === 'PAGADO' ? 'status-pagado' : 'status-espera'}" onclick="togglePagadoSueldo('${r.id}', '${r.pagado}')">${r.pagado}</button></td>
+                  <td>${r.nombre || ""}</td>
+                  <td><button type="button" class="mini danger" onclick="eliminarRegistroSueldo('${r.id}')">X</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>`;
+
+      document.getElementById("sueldoSumaBar").innerHTML = `
+        <span><strong>SUMA GUARDIAS:</strong> ${SIMBOLO}${fmt(t.sumaGuardias)}</span>
+        <span><strong>SUMA SUELDO 1:</strong> ${SIMBOLO}${fmt(t.sumaSueldo1)}</span>
+        <span><strong>SUMA SUELDO 2:</strong> ${SIMBOLO}${fmt(t.sumaSueldo2)}</span>
+      `;
+
+      renderCalendarioSueldo(mes, rows);
+    }
+
+    function renderCalendarioSueldo(mes, rows) {
+      const [year, month] = mes.split("-").map(Number);
+      const firstDay = new Date(year, month - 1, 1).getDay();
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const diasSem = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+      let html = `<div class="cal-grid">${diasSem.map(d => `<div class="cal-head">${d}</div>`).join("")}`;
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const items = rows.filter(r => r.fechaInicio && iso >= r.fechaInicio && iso <= (r.fechaFin || r.fechaInicio));
+        html += `<div class="cal-cell"><div class="cal-day">${day}</div>${items.map(it => `<span class="cal-tag ${badgeClassForGuardia(it.guardia)}">${it.guardia} (${SIMBOLO}${fmt(it.guardiasMonto)})</span>`).join("")}</div>`;
+      }
+      html += `</div>`;
+      document.getElementById("sueldoCalendarioWrap").innerHTML = html;
+    }
+
+    async function agregarRegistroSueldo() {
+      const mes = document.getElementById("sueldoMes").value || new Date().toISOString().slice(0, 7);
+      const guardia = document.getElementById("sGuardia").value;
+      const fechaInicio = document.getElementById("sFechaInicio").value || null;
+      const fechaFin = document.getElementById("sFechaFin").value || null;
+      const guardiasMonto = document.getElementById("sMonto").value;
+      const sueldo1 = document.getElementById("sSueldo1").value;
+      const sueldo2 = document.getElementById("sSueldo2").value || 0;
+      const pagado = document.getElementById("sPagado").value;
+      const nombre = document.getElementById("sNombre").value;
+
+      await api("/api/sueldo", {
+        method: "POST",
+        body: JSON.stringify({ mes, guardia, fechaInicio, fechaFin, guardiasMonto, sueldo1, sueldo2, pagado, nombre }),
+      });
+      document.getElementById("sMonto").value = "";
+      document.getElementById("sSueldo1").value = "";
+      document.getElementById("sSueldo2").value = "0";
+      document.getElementById("sNombre").value = "";
+      document.getElementById("sFechaInicio").value = "";
+      document.getElementById("sFechaFin").value = "";
+      await cargarSueldo();
+    }
+
+    async function cargarPlantillaSueldoBase() {
+      const mes = document.getElementById("sueldoMes").value || new Date().toISOString().slice(0, 7);
+      await api("/api/sueldo", { method: "POST", body: JSON.stringify({ mes, guardia: "BONO", guardiasMonto: 50, sueldo1: 50, sueldo2: 0 }) });
+      await api("/api/sueldo", { method: "POST", body: JSON.stringify({ mes, guardia: "SUELDO", guardiasMonto: 250, sueldo1: 147.5, sueldo2: 102.5 }) });
+      await cargarSueldo();
+    }
+
+    async function togglePagadoSueldo(id, actual) {
+      const siguiente = actual === "PAGADO" ? "EN ESPERA" : "PAGADO";
+      await api(`/api/sueldo/${id}`, { method: "PATCH", body: JSON.stringify({ pagado: siguiente }) });
+      await cargarSueldo();
+    }
+
+    async function eliminarRegistroSueldo(id) {
+      await api(`/api/sueldo/${id}`, { method: "DELETE" });
+      await cargarSueldo();
+    }
+
+    async function cobrarSueldoAl503020(bloque) {
+      const mes = document.getElementById("sueldoMes").value || new Date().toISOString().slice(0, 7);
+      const res = await api("/api/sueldo/cobrar", {
+        method: "POST",
+        body: JSON.stringify({ mes, bloque, autoApartar20: true, marcarPagado: true }),
+      });
+      const plan = res.planGuiado503020;
+      const d = plan.division;
+      document.getElementById("sueldoPlanResultado").innerHTML = `
+        <div class="alert" style="margin-top:12px;">
+          <strong>¡Cobro enviado al método 50/30/20!</strong><br/>
+          • <strong>50% Necesidades:</strong> ${SIMBOLO}${fmt(d.necesidades.montoAsignado)}<br/>
+          • <strong>30% Deseos:</strong> ${SIMBOLO}${fmt(d.deseos.montoAsignado)}<br/>
+          • <strong>20% Ahorro a futuro:</strong> ${SIMBOLO}${fmt(d.ahorro.montoAsignado)} (Proyección 12 meses: ${SIMBOLO}${fmt(plan.ahorroFuturoProyeccion.en12Meses)})
+        </div>
+      `;
+      await cargarSueldo();
+      await cargarTodo();
+    }
 
     // Inicialización
     if (isFileProtocol()) {

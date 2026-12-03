@@ -26,6 +26,7 @@ Todas las rutas financieras requieren cabecera `Authorization: Bearer <token>`:
 - `GET / POST / PATCH / DELETE /api/gastos`
 - `GET / POST / DELETE /api/gastos-recurrentes` y `POST /api/gastos-recurrentes/:id/registrar`
 - `GET / POST / PATCH / DELETE /api/metas-ahorro` y `POST /api/metas-ahorro/:id/aportar`
+- `GET / POST / PATCH / DELETE /api/sueldo` y `POST /api/sueldo/cobrar`: control mensual de Sueldo y Guardias (tipo Notion: `Guardia de fin de semana`, `Guardia nocturna`, `Guardia completa`, `Horas extras`, `Actividad especial`, `BONO`, `SUELDO`, `CESTA TICKET`, `SUELDO 1`, `SUELDO 2`, `PAGADO` y Vista de Calendario) conectado directo al método 50/30/20.
 - `POST /api/reiniciar` (`{ alcance: "ingresos" | "todo" }`)
 - `GET /api/exportar?formato=csv|json`
 

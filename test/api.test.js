@@ -219,4 +219,52 @@ describe("API Multiusuario de Finanzas y Método 50/30/20", () => {
     assert.equal(metasB.body.metas.length, 1);
     assert.equal(metasB.body.metas[0].nombre, "Meta Maria");
   });
+
+  it("replica la hoja de Sueldo y Guardias de Notion y la conecta con el método 50/30/20", async () => {
+    const mes = "2026-11";
+    const rows = [
+      { mes, guardia: "Guardia de fin de semana", fechaInicio: "2026-11-01", guardiasMonto: 15 },
+      { mes, guardia: "Guardia nocturna", fechaInicio: "2026-11-02", fechaFin: "2026-11-06", guardiasMonto: 50 },
+      { mes, guardia: "Guardia de fin de semana", fechaInicio: "2026-11-07", fechaFin: "2026-11-08", guardiasMonto: 30 },
+      { mes, guardia: "Guardia nocturna", fechaInicio: "2026-11-16", fechaFin: "2026-11-20", guardiasMonto: 50 },
+      { mes, guardia: "Guardia de fin de semana", fechaInicio: "2026-11-21", fechaFin: "2026-11-22", guardiasMonto: 30 },
+      { mes, guardia: "Guardia completa", fechaInicio: "2026-11-27", guardiasMonto: 23 },
+      { mes, guardia: "Guardia de fin de semana", fechaInicio: "2026-11-28", guardiasMonto: 10 },
+      { mes, guardia: "Guardia nocturna", fechaInicio: "2026-11-30", guardiasMonto: 10 },
+      { mes, guardia: "BONO", guardiasMonto: 50 },
+      { mes, guardia: "SUELDO", guardiasMonto: 250, sueldo1: 147.5, sueldo2: 102.5 },
+    ];
+
+    for (const r of rows) {
+      const res = await request("/api/sueldo", { method: "POST", body: JSON.stringify(r) }, tokenA);
+      assert.equal(res.status, 201);
+    }
+
+    const sueldoNov = await request(`/api/sueldo?mes=${mes}`, {}, tokenA);
+    assert.equal(sueldoNov.status, 200);
+    assert.equal(sueldoNov.body.totales.sumaGuardias, 518);
+    assert.equal(sueldoNov.body.totales.sumaSueldo1, 415.5);
+    assert.equal(sueldoNov.body.totales.sumaSueldo2, 102.5);
+
+    const firstId = sueldoNov.body.registros[0].id;
+    const patched = await request(
+      `/api/sueldo/${firstId}`,
+      { method: "PATCH", body: JSON.stringify({ pagado: "PAGADO" }) },
+      tokenA
+    );
+    assert.equal(patched.status, 200);
+    assert.equal(patched.body.registro.pagado, "PAGADO");
+
+    // Enviar Sueldo 1 (415.50) directamente al método 50/30/20
+    const cobro = await request(
+      "/api/sueldo/cobrar",
+      { method: "POST", body: JSON.stringify({ mes, bloque: "sueldo1", autoApartar20: true }) },
+      tokenA
+    );
+    assert.equal(cobro.status, 201);
+    assert.equal(cobro.body.ingreso.monto, 415.5);
+    assert.equal(cobro.body.planGuiado503020.division.necesidades.montoAsignado, 207.75);
+    assert.equal(cobro.body.planGuiado503020.division.deseos.montoAsignado, 124.65);
+    assert.equal(cobro.body.planGuiado503020.division.ahorro.montoAsignado, 83.1);
+  });
 });
