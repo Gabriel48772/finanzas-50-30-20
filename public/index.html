@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Finanzas 50/30/20 — Tu Cuenta Personal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toolbar input, .toolbar select, .toolbar a, .toolbar button {
+      width: auto; margin: 0; padding: 7px 10px; font-size: 0.84rem;
+    }
+    .btn-link {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      margin-bottom: 16px;
+    }
+    .grid .card { margin-bottom: 0; }
+    .card h2 { margin: 0 0 10px; font-size: 1.03rem; color: var(--accent); }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, button {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.92rem; margin-bottom: 10px;
+    }
+    input[type="checkbox"] { width: auto; margin: 0 8px 0 0; }
+    .check-row { display: flex; align-items: center; font-size: 0.88rem; color: var(--text); margin-bottom: 12px; cursor: pointer; }
+    button {
+      background: var(--accent); color: #0f172a; font-weight: 600; cursor: pointer; border: none;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    button.mini {
+      width: auto; padding: 5px 10px; font-size: 0.78rem; margin: 0; border-radius: 6px;
+    }
+    button.danger { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.35); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi .label { color: var(--muted); font-size: 0.76rem; }
+    .kpi .value { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+    .bar-wrap { background: var(--bg); border-radius: 999px; height: 9px; overflow: hidden; margin: 6px 0 10px; }
+    .bar { height: 100%; background: var(--accent); transition: width 0.3s ease; }
+    .bar.green { background: var(--green); }
+    .bar.amber { background: var(--amber); }
+    .bar.red { background: var(--red); }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      background: var(--surface-2); color: var(--muted);
+    }
+    .pill.necesidades { color: var(--accent); }
+    .pill.deseos { color: var(--amber); }
+    .pill.ahorro { color: var(--green); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; display: block; overflow-x: auto; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    .alert {
+      background: rgba(56, 189, 248, 0.12); border-left: 3px solid var(--accent);
+      padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 0.88rem;
+    }
+    .alert.warn { background: rgba(251, 191, 36, 0.12); border-left-color: var(--amber); }
+    .goal-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .goal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .prio-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px;
+    }
+    .prio-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .prio-item-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.88rem; font-weight: 600;
+    }
+    .prio-item input { margin-bottom: 0; }
+    .auth-wrap { max-width: 460px; margin: 36px auto; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs button { margin: 0; }
+    .hidden { display: none !important; }
+    .update-banner {
+      background: rgba(52, 211, 153, 0.14); border: 1px solid var(--green);
+      border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Banner de actualización Android (solo visible en la APK si hay nueva versión en GitHub) -->
+    <div id="androidUpdateBanner" class="update-banner hidden">
+      <div>
+        <strong id="updateTitle">Nueva actualización disponible</strong>
+        <div id="updateNotes" class="subtitle"></div>
+      </div>
+      <button type="button" class="mini" style="background: var(--green); color: #0f172a;" onclick="iniciarActualizacionAndroid()">Actualizar ahora</button>
+    </div>
+
+    <!-- Vista de Login / Registro de Cuenta -->
+    <div id="authScreen" class="auth-wrap hidden">
+      <div class="card">
+        <h1 style="margin-bottom:4px;">Finanzas 50/30/20</h1>
+        <p class="subtitle" style="margin-top:0;">Vincula tu cuenta personal para llevar el registro privado de tus pagos, gastos y ahorros a futuro.</p>
+
+        <div class="tabs">
+          <button id="tabLogin" type="button" onclick="mostrarTabAuth('login')">Iniciar Sesión</button>
+          <button id="tabRegistro" type="button" class="secondary" onclick="mostrarTabAuth('registro')">Crear Cuenta</button>
+        </div>
+
+        <div id="campoNombreWrap" class="hidden">
+          <label>Tu nombre</label>
+          <input id="authNombre" type="text" placeholder="Ej: Gabriel" />
+        </div>
+
+        <label>Correo electrónico</label>
+        <input id="authEmail" type="email" placeholder="correo@ejemplo.com" />
+
+        <label>Contraseña (mínimo 6 caracteres)</label>
+        <input id="authPassword" type="password" placeholder="••••••" />
+
+        <button id="authSubmitBtn" type="button" onclick="enviarAuth()">Entrar a mi cuenta</button>
+
+        <div id="androidServerConfig" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <label>Servidor API (opcional — vacío = modo local en este teléfono)</label>
+          <input id="serverUrlInput" type="url" placeholder="Ej: http://192.168.1.50:3000" />
+          <button type="button" class="secondary" onclick="guardarServerUrl()">Guardar conexión</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista principal autenticada -->
+    <div id="appScreen" class="hidden">
+      <header>
+        <div>
+          <h1>Finanzas 50/30/20</h1>
+          <div class="subtitle">
+            Cuenta: <strong id="userBadgeName"></strong> (<span id="userBadgeEmail"></span>)
+          </div>
+        </div>
+        <div class="toolbar">
+          <input id="filtroMes" type="month" title="Filtrar por mes" onchange="cargarTodo()" />
+          <button type="button" class="mini secondary" onclick="limpiarFiltroMes()">Todos</button>
+          <select id="selectMoneda" onchange="cambiarMoneda()" title="Moneda">
+            <option value="USD|$">USD ($)</option>
+            <option value="VES|Bs">VES (Bs)</option>
+            <option value="COP|$">COP ($)</option>
+            <option value="MXN|$">MXN ($)</option>
+            <option value="EUR|€">EUR (€)</option>
+          </select>
+          <button type="button" class="mini secondary" onclick="descargarCsv()">Exportar CSV</button>
+          <button type="button" id="btnCheckUpdate" class="mini secondary hidden" onclick="buscarActualizacionManual()">Buscar actualización</button>
+          <button type="button" class="mini danger" onclick="reiniciarDatos('ingresos')">Reiniciar pagos a 0</button>
+          <button type="button" class="mini danger" onclick="reiniciarDatos('todo')">Reiniciar todo a 0</button>
+          <button type="button" class="mini secondary" onclick="cerrarSesion()">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <div class="kpi-grid" id="kpis"></div>
+
+      <!-- Apartado dedicado para especificar manualmente en qué gastas más -->
+      <div class="card">
+        <h2>Apartado: Especifica en Qué Gastas Más (Guía para el 50/30/20)</h2>
+        <p class="subtitle" style="margin-top:0; margin-bottom:12px;">
+          Indica con un peso o porcentaje qué rubros consumen más de tu dinero (ej: Comida 60, Pasaje 40, Entretenimiento 50). Al dividir tu pago con el método 50/30/20, se usará esta guía automáticamente.
+        </p>
+        <div class="prio-grid" id="prioridadesGrid"></div>
+        <div class="row-3" style="align-items: end;">
+          <div>
+            <label>Agregar otra categoría (opcional)</label>
+            <input id="nuevaPrioCat" type="text" placeholder="Ej: medicina, gimnasio, mascotas..." />
+          </div>
+          <div>
+            <label>Bloque</label>
+            <select id="nuevaPrioTipo">
+              <option value="necesidades">Necesidades (50%)</option>
+              <option value="deseos">Deseos (30%)</option>
+            </select>
+          </div>
+          <div>
+            <label>Peso / Porcentaje</label>
+            <div class="row-2" style="gap:6px;">
+              <input id="nuevaPrioPeso" type="number" min="1" step="1" placeholder="Ej: 30" />
+              <button type="button" class="secondary" onclick="agregarPrioridadExtra()">+ Añadir</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button type="button" style="width:auto;" onclick="guardarPrioridades()">Guardar en qué gasto más</button>
+          <button type="button" class="secondary" style="width:auto;" onclick="limpiarPrioridades()">Usar historial automático</button>
+          <span id="prioridadEstado" class="subtitle"></span>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>1. Me Pagaron / Reparto 50-30-20</h2>
+          <label>Monto recibido</label>
+          <input id="pagoMonto" type="number" step="0.01" placeholder="Ej: 1500" />
+          <div class="row-2">
+            <div>
+              <label>Frecuencia</label>
+              <select id="pagoFrecuencia">
+                <option value="mensual">Mensual</option>
+                <option value="quincenal">Quincenal</option>
+                <option value="semanal">Semanal</option>
+              </select>
+            </div>
+            <div>
+              <label>Descripción</label>
+              <input id="pagoDesc" type="text" placeholder="Ej: Quincena" />
+            </div>
+          </div>
+          <label class="check-row">
+            <input id="autoApartar20" type="checkbox" checked />
+            Apartar automáticamente el 20% hacia mis metas de ahorro
+          </label>
+          <div class="row-2">
+            <button type="button" class="secondary" onclick="simularPago()">Simular 50/30/20</button>
+            <button type="button" onclick="registrarPago()">Guardar Pago</button>
+          </div>
+          <div class="toolbar" style="margin-top:4px;">
+            <button type="button" class="mini secondary" onclick="limpiarFormularioPago()">Limpiar monto</button>
+            <button type="button" class="mini danger" onclick="reiniciarDatos('ingresos')">Reiniciar pagos a 0</button>
+          </div>
+          <div id="planResultado"></div>
+          <div id="ingresosLista" style="margin-top: 12px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>2. Registrar un Gasto</h2>
+          <div class="row-2">
+            <div>
+              <label>Monto</label>
+              <input id="gastoMonto" type="number" step="0.01" placeholder="Ej: 12.50" />
+            </div>
+            <div>
+              <label>Categoría</label>
+              <input id="gastoCategoria" type="text" list="cats" placeholder="pasaje, comida, entretenimiento..." />
+              <datalist id="cats">
+                <option value="pasaje"></option>
+                <option value="comida"></option>
+                <option value="servicios"></option>
+                <option value="vivienda"></option>
+                <option value="salud"></option>
+                <option value="entretenimiento"></option>
+                <option value="salidas"></option>
+                <option value="otros"></option>
+                <option value="ahorro"></option>
+              </datalist>
+            </div>
+          </div>
+          <label>Descripción (opcional)</label>
+          <input id="gastoDesc" type="text" placeholder="Ej: Pasaje semanal o almuerzo" />
+          <button type="button" onclick="registrarGasto()">Agregar Gasto</button>
+
+          <h2 style="margin-top: 14px;">3. Nueva Meta de Ahorro a Futuro</h2>
+          <div class="row-2">
+            <div>
+              <label>Nombre de la meta</label>
+              <input id="metaNombre" type="text" placeholder="Ej: Fondo emergencia" />
+            </div>
+            <div>
+              <label>Objetivo</label>
+              <input id="metaObjetivo" type="number" step="0.01" placeholder="Ej: 2000" />
+            </div>
+          </div>
+          <button type="button" class="secondary" onclick="crearMeta()">Crear Meta</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>En Qué Gasto Más y Presupuesto por Categoría</h2>
+          <div id="rankingGastos"></div>
+          <h2 style="margin-top: 16px;">Límite Sugerido por Categoría</h2>
+          <div id="presupuestoCategorias"></div>
+        </div>
+
+        <div class="card">
+          <h2>Estado 50/30/20, Gastos Hormiga y Consejos</h2>
+          <div id="estado503020"></div>
+          <div id="hormigaBox" style="margin-top: 10px;"></div>
+          <div id="recomendaciones" style="margin-top: 10px;"></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Metas de Ahorro a Futuro</h2>
+          <div id="metasLista"></div>
+        </div>
+
+        <div class="card">
+          <h2>Gastos Fijos / Recurrentes</h2>
+          <div class="row-3">
+            <input id="recNombre" type="text" placeholder="Ej: Pasaje semanal" />
+            <input id="recMonto" type="number" step="0.01" placeholder="Monto" />
+            <select id="recFreq">
+              <option value="mensual">Mensual</option>
+              <option value="quincenal">Quincenal</option>
+              <option value="semanal">Semanal</option>
+              <option value="diario">Diario</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <input id="recCat" type="text" list="cats" placeholder="Categoría (ej: pasaje)" />
+            <button type="button" class="secondary" onclick="crearRecurrente()">Agregar Recurrente</button>
+          </div>
+          <div id="recurrentesLista"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Últimos Gastos Registrados</h2>
+        <div id="ultimosGastos"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOKEN_KEY = "finanzas_auth_token";
+    const USER_KEY = "finanzas_auth_user";
+    const SERVER_URL_KEY = "finanzas_server_url";
+
+    let authMode = "login";
+    let SIMBOLO = "$";
+    const BASE_PRIORIDADES = [
+      { categoria: "comida", etiqueta: "Comida / Alimentación", tipo: "necesidades" },
+      { categoria: "pasaje", etiqueta: "Pasaje / Transporte", tipo: "necesidades" },
+      { categoria: "servicios", etiqueta: "Servicios Básicos", tipo: "necesidades" },
+      { categoria: "vivienda", etiqueta: "Vivienda / Alquiler", tipo: "necesidades" },
+      { categoria: "entretenimiento", etiqueta: "Entretenimiento", tipo: "deseos" },
+      { categoria: "salidas", etiqueta: "Salidas / Restaurantes", tipo: "deseos" },
+      { categoria: "otros", etiqueta: "Otros Gastos", tipo: "deseos" },
+    ];
+    let prioridadesEditables = [];
+
+    const fmt = (n) => Number(n || 0).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function isFileProtocol() {
+      return window.location.protocol === "file:";
+    }
+
+    function getApiBaseUrl() {
+      const custom = (localStorage.getItem(SERVER_URL_KEY) || "").trim().replace(/\/+$/, "");
+      if (custom) return custom;
+      if (isFileProtocol()) return "";
+      return "";
+    }
+
+    function isLocalOfflineMode() {
+      return isFileProtocol() && !getApiBaseUrl();
+    }
+
+    // --- Motor local offline para cuando la APK se usa sin servidor externo ---
+    const LocalOfflineBackend = (() => {
+      const USERS_KEY = "finanzas_local_users";
+      const CUR_USER_KEY = "finanzas_local_session";
+      const round2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
+      const ALIASES = {
+        pasajes: "pasaje", transporte: "pasaje", bus: "pasaje", metro: "pasaje", uber: "pasaje",
+        alimentos: "comida", alimentacion: "comida", mercado: "comida", supermercado: "comida",
+        cine: "entretenimiento", juegos: "entretenimiento", ocio: "entretenimiento",
+        alquiler: "vivienda", renta: "vivienda", luz: "servicios", agua: "servicios", internet: "servicios",
+      };
+      const CAT_META = {
+        pasaje: { tipo: "necesidades", etiqueta: "Pasaje / Transporte" },
+        comida: { tipo: "necesidades", etiqueta: "Comida / Alimentación" },
+        vivienda: { tipo: "necesidades", etiqueta: "Vivienda / Alquiler" },
+        servicios: { tipo: "necesidades", etiqueta: "Servicios Básicos" },
+        salud: { tipo: "necesidades", etiqueta: "Salud / Farmacia" },
+        entretenimiento: { tipo: "deseos", etiqueta: "Entretenimiento" },
+        salidas: { tipo: "deseos", etiqueta: "Salidas / Restaurantes" },
+        otros: { tipo: "deseos", etiqueta: "Otros Gastos" },
+        ahorro: { tipo: "ahorro", etiqueta: "Ahorro General" },
+      };
+
+      const normCat = (c) => {
+        const s = String(c || "otros").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "_");
+        return ALIASES[s] || s || "otros";
+      };
+      const resolveCat = (c, explicitTipo) => {
+        const cat = normCat(c);
+        const info = CAT_META[cat] || { tipo: "deseos", etiqueta: cat.replace(/_/g, " ") };
+        return { categoria: cat, tipo: explicitTipo || info.tipo, etiqueta: info.etiqueta };
+      };
+      const getUsers = () => JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+      const saveUsers = (u) => localStorage.setItem(USERS_KEY, JSON.stringify(u));
+      const getCurUser = () => JSON.parse(localStorage.getItem(CUR_USER_KEY) || "null");
+      const getStateKey = (uid) => `finanzas_local_state_${uid}`;
+      const getState = (uid) => {
+        const raw = JSON.parse(localStorage.getItem(getStateKey(uid)) || "null");
+        return raw || {
+          ingresos: [], gastos: [], metasAhorro: [], gastosRecurrentes: [], prioridadesGasto: [],
+          configuracion: { moneda: "USD", simboloMoneda: "$", umbralGastoHormiga: 15 },
+        };
+      };
+      const saveState = (uid, st) => localStorage.setItem(getStateKey(uid), JSON.stringify(st));
+
+      function allocBucket(budget, tipo, catList, prioridades) {
+        const defaults = tipo === "necesidades"
+          ? [{ categoria: "comida", peso: 0.5 }, { categoria: "pasaje", peso: 0.25 }, { categoria: "servicios", peso: 0.25 }]
+          : [{ categoria: "entretenimiento", peso: 0.5 }, { categoria: "salidas", peso: 0.25 }, { categoria: "otros", peso: 0.25 }];
+
+        const userP = (prioridades || []).filter((p) => resolveCat(p.categoria, p.tipo).tipo === tipo && p.peso > 0);
+        const uTot = userP.reduce((a, b) => a + b.peso, 0);
+        const hItems = catList.filter((c) => c.tipo === tipo);
+        const hTot = hItems.reduce((a, b) => a + b.totalGastado, 0);
+
+        let weights = [];
+        if (uTot > 0) {
+          weights = userP.map((p) => ({ ...resolveCat(p.categoria, p.tipo), peso: p.peso / uTot }));
+        } else if (hTot > 0) {
+          weights = hItems.map((c) => ({ categoria: c.categoria, etiqueta: c.etiqueta, peso: c.totalGastado / hTot }));
+        } else {
+          weights = defaults.map((d) => ({ ...resolveCat(d.categoria, tipo), peso: d.peso }));
+        }
+        let rem = round2(budget);
+        return weights.map((w, i) => {
+          const montoAsignado = i === weights.length - 1 ? round2(rem) : round2(budget * w.peso);
+          rem = round2(rem - montoAsignado);
+          return { categoria: w.categoria, etiqueta: w.etiqueta, porcentajeDentroDelBloque: round2(w.peso * 100), montoAsignado };
+        });
+      }
+
+      function computePlan(monto, st, freq = "mensual") {
+        const nec = round2(monto * 0.5), des = round2(monto * 0.3), aho = round2(monto - nec - des);
+        const catMap = new Map();
+        for (const g of st.gastos) {
+          const r = resolveCat(g.categoria, g.tipo);
+          const cur = catMap.get(r.categoria) || { ...r, totalGastado: 0 };
+          cur.totalGastado = round2(cur.totalGastado + g.monto);
+          catMap.set(r.categoria, cur);
+        }
+        const cats = Array.from(catMap.values());
+        const mult = freq === "semanal" ? 4 : freq === "quincenal" ? 2 : 1;
+        const aMes = round2(aho * mult);
+        return {
+          division: {
+            necesidades: { montoAsignado: nec, asignacionPorCategoria: allocBucket(nec, "necesidades", cats, st.prioridadesGasto) },
+            deseos: { montoAsignado: des, asignacionPorCategoria: allocBucket(des, "deseos", cats, st.prioridadesGasto) },
+            ahorro: { montoAsignado: aho },
+          },
+          ahorroFuturoProyeccion: { en3Meses: round2(aMes * 3), en12Meses: round2(aMes * 12) },
+        };
+      }
+
+      function computeGestion(st, mes) {
+        const inRange = (arr) => mes ? arr.filter((x) => String(x.fecha || "").startsWith(mes)) : arr;
+        const ings = inRange(st.ingresos);
+        const gasts = inRange(st.gastos);
+        const totalIng = round2(ings.reduce((a, b) => a + b.monto, 0));
+        const map = new Map();
+        let totCons = 0, totAhoDir = 0;
+        for (const g of gasts) {
+          const r = resolveCat(g.categoria, g.tipo);
+          if (r.tipo === "ahorro") totAhoDir = round2(totAhoDir + g.monto);
+          else totCons = round2(totCons + g.monto);
+          const cur = map.get(r.categoria) || { ...r, totalGastado: 0, cantidadMovimientos: 0 };
+          cur.totalGastado = round2(cur.totalGastado + g.monto);
+          cur.cantidadMovimientos += 1;
+          map.set(r.categoria, cur);
+        }
+        const totGen = round2(totCons + totAhoDir);
+        const ranking = Array.from(map.values()).map((c) => ({
+          ...c,
+          porcentajeDelGastoTotal: totGen > 0 ? round2((c.totalGastado / totGen) * 100) : 0,
+        })).sort((a, b) => b.totalGastado - a.totalGastado);
+
+        const bloque = { necesidades: 0, deseos: 0, ahorro: 0 };
+        ranking.forEach((c) => { bloque[c.tipo] = round2(bloque[c.tipo] + c.totalGastado); });
+        const pNec = round2(totalIng * 0.5), pDes = round2(totalIng * 0.3), pAho = round2(totalIng - pNec - pDes);
+        const ahoMetas = round2(st.metasAhorro.reduce((a, m) => a + (m.montoActual || 0), 0));
+        const ahoTot = round2(bloque.ahorro + ahoMetas);
+        const pct = (a, b) => b > 0 ? round2((a / b) * 100) : 0;
+        const evalEst = (g, p) => p <= 0 ? "sin_datos" : (g / p) * 100 > 100 ? "excedido" : (g / p) * 100 >= 85 ? "en_alerta" : "saludable";
+
+        const necA = allocBucket(pNec, "necesidades", ranking, st.prioridadesGasto);
+        const desA = allocBucket(pDes, "deseos", ranking, st.prioridadesGasto);
+        const presupuestoPorCategoria = [...necA, ...desA].map((a) => {
+          const spent = map.get(a.categoria)?.totalGastado || 0;
+          return { ...a, presupuestoSugerido: a.montoAsignado, gastado: spent, restante: round2(a.montoAsignado - spent) };
+        });
+
+        const now = new Date();
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const diasRest = Math.max(1, daysInMonth - now.getDate() + 1);
+        const dispCons = round2(Math.max(0, pNec - bloque.necesidades) + Math.max(0, pDes - bloque.deseos));
+        const maxDiario = totalIng > 0 ? round2(dispCons / diasRest) : 0;
+
+        const umb = st.configuracion?.umbralGastoHormiga || 15;
+        const horm = gasts.filter((g) => resolveCat(g.categoria, g.tipo).tipo !== "ahorro" && g.monto <= umb);
+        const totHorm = round2(horm.reduce((a, b) => a + b.monto, 0));
+
+        const factorM = { diario: 30, semanal: 4, quincenal: 2, mensual: 1 };
+        const recDetalle = st.gastosRecurrentes.map((r) => ({ ...r, ...resolveCat(r.categoria, r.tipo), equivalenteMensual: round2(r.monto * (factorM[r.frecuencia] || 1)) }));
+
+        const recs = [];
+        if (ranking.length > 0) recs.push(`En lo que más gastas es "${ranking[0].etiqueta}": ${ranking[0].totalGastado}.`);
+        if (totalIng === 0) recs.push("Registra tu pago para activar el presupuesto 50/30/20.");
+
+        return {
+          configuracion: st.configuracion,
+          resumenGeneral: { totalIngresos: totalIng, totalGastadoEnConsumo: totCons, saldoDisponibleSinContarMetas: round2(totalIng - totCons) },
+          comoGestionoMisGastos: { rankingPorCategoria: ranking, presupuestoPorCategoria, prioridadesUsuario: st.prioridadesGasto },
+          estadoMetodo503020: {
+            necesidades: { presupuestoIdeal: pNec, gastadoReal: bloque.necesidades, porcentajeUsadoDelBloque: pct(bloque.necesidades, pNec), estado: evalEst(bloque.necesidades, pNec) },
+            deseos: { presupuestoIdeal: pDes, gastadoReal: bloque.deseos, porcentajeUsadoDelBloque: pct(bloque.deseos, pDes), estado: evalEst(bloque.deseos, pDes) },
+            ahorro: { metaIdeal: pAho, ahorradoRegistrado: ahoTot, cumplimientoPorcentaje: pct(ahoTot, pAho) },
+          },
+          controlAntiGastoDiario: { diasRestantesMes: diasRest, maximoDiarioRecomendado: maxDiario, alertaRitmo: "ritmo_controlado" },
+          analisisGastosHormiga: { umbralMonto: umb, cantidadMovimientos: horm.length, totalGastosHormiga: totHorm, ahorroPotencialAnualProyectado: round2(totHorm * 6) },
+          compromisosRecurrentes: { detalle: recDetalle },
+          metasAhorro: st.metasAhorro.map((m) => ({ ...m, progresoPorcentaje: m.montoObjetivo > 0 ? Math.min(100, round2((m.montoActual / m.montoObjetivo) * 100)) : 0 })),
+          recomendaciones: recs,
+        };
+      }
+
+      return {
+        handle(pathUrl, options = {}) {
+          const method = (options.method || "GET").toUpperCase();
+          const body = options.body ? JSON.parse(options.body) : {};
+          const [cleanPath, queryStr] = pathUrl.split("?");
+          const params = new URLSearchParams(queryStr || "");
+
+          if (cleanPath === "/api/auth/registro") {
+            const users = getUsers();
+            const email = String(body.email || "").trim().toLowerCase();
+            if (users.some((u) => u.email === email)) throw new Error("Ese correo ya está registrado.");
+            const user = { id: crypto.randomUUID(), nombre: body.nombre, email, password: body.password };
+            users.push(user);
+            saveUsers(users);
+            localStorage.setItem(CUR_USER_KEY, JSON.stringify(user));
+            return { token: "local-session", usuario: user };
+          }
+          if (cleanPath === "/api/auth/login") {
+            const email = String(body.email || "").trim().toLowerCase();
+            const user = getUsers().find((u) => u.email === email && u.password === body.password);
+            if (!user) throw new Error("Correo o contraseña incorrectos.");
+            localStorage.setItem(CUR_USER_KEY, JSON.stringify(user));
+            return { token: "local-session", usuario: user };
+          }
+
+          const user = getCurUser();
+          if (!user) throw new Error("NO_AUTENTICADO");
+          const st = getState(user.id);
+
+          if (cleanPath === "/api/gestion") return computeGestion(st, params.get("mes"));
+          if (cleanPath === "/api/gastos" && method === "GET") {
+            const mes = params.get("mes");
+            const gs = (mes ? st.gastos.filter((g) => String(g.fecha).startsWith(mes)) : st.gastos).map((g) => ({ ...g, ...resolveCat(g.categoria, g.tipo) }));
+            return { gastos: gs.reverse() };
+          }
+          if (cleanPath === "/api/gastos" && method === "POST") {
+            const r = resolveCat(body.categoria, body.tipo);
+            st.gastos.push({ id: crypto.randomUUID(), monto: round2(body.monto), ...r, descripcion: body.descripcion || "", fecha: new Date().toISOString().slice(0, 10) });
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath.startsWith("/api/gastos/") && method === "DELETE") {
+            const id = cleanPath.split("/").pop();
+            st.gastos = st.gastos.filter((g) => g.id !== id);
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath === "/api/ingresos" && method === "GET") return { ingresos: [...st.ingresos].reverse() };
+          if (cleanPath === "/api/ingresos" && method === "POST") {
+            const plan = computePlan(Number(body.monto), st, body.frecuencia);
+            st.ingresos.push({ id: crypto.randomUUID(), monto: round2(body.monto), descripcion: body.descripcion || "Pago recibido", fecha: new Date().toISOString().slice(0, 10) });
+            if (body.autoApartar20) {
+              const aho20 = plan.division.ahorro.montoAsignado;
+              const pend = st.metasAhorro.filter((m) => m.montoObjetivo > m.montoActual);
+              if (pend.length > 0) pend[0].montoActual = round2(pend[0].montoActual + aho20);
+              else st.gastos.push({ id: crypto.randomUUID(), monto: aho20, categoria: "ahorro", etiqueta: "Ahorro General", tipo: "ahorro", descripcion: "Ahorro automático 20%", fecha: new Date().toISOString().slice(0, 10) });
+            }
+            saveState(user.id, st);
+            return { planGuiado503020: plan };
+          }
+          if (cleanPath.startsWith("/api/ingresos/") && method === "DELETE") {
+            const id = cleanPath.split("/").pop();
+            st.ingresos = st.ingresos.filter((i) => i.id !== id);
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath === "/api/metodo-50-30-20/calcular") return computePlan(Number(body.monto), st, body.frecuencia);
+          if (cleanPath === "/api/prioridades-gasto" && method === "PUT") {
+            st.prioridadesGasto = (body.prioridades || []).map((p) => ({ ...resolveCat(p.categoria, p.tipo), peso: Number(p.peso) }));
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath === "/api/prioridades-gasto" && method === "DELETE") {
+            st.prioridadesGasto = [];
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath === "/api/configuracion" && method === "PATCH") {
+            st.configuracion = { ...st.configuracion, ...body };
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath === "/api/metas-ahorro" && method === "POST") {
+            st.metasAhorro.push({ id: crypto.randomUUID(), nombre: body.nombre, montoObjetivo: round2(body.montoObjetivo), montoActual: 0 });
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath.endsWith("/aportar") && method === "POST") {
+            const id = cleanPath.split("/")[3];
+            const m = st.metasAhorro.find((x) => x.id === id);
+            if (m) m.montoActual = round2(m.montoActual + Number(body.monto));
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath.startsWith("/api/metas-ahorro/") && method === "DELETE") {
+            const id = cleanPath.split("/").pop();
+            st.metasAhorro = st.metasAhorro.filter((x) => x.id !== id);
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath === "/api/gastos-recurrentes" && method === "POST") {
+            st.gastosRecurrentes.push({ id: crypto.randomUUID(), nombre: body.nombre, monto: round2(body.monto), frecuencia: body.frecuencia, ...resolveCat(body.categoria) });
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath.endsWith("/registrar") && method === "POST") {
+            const id = cleanPath.split("/")[3];
+            const r = st.gastosRecurrentes.find((x) => x.id === id);
+            if (r) st.gastos.push({ id: crypto.randomUUID(), monto: r.monto, categoria: r.categoria, etiqueta: r.etiqueta, tipo: r.tipo, descripcion: r.nombre, fecha: new Date().toISOString().slice(0, 10) });
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath.startsWith("/api/gastos-recurrentes/") && method === "DELETE") {
+            const id = cleanPath.split("/").pop();
+            st.gastosRecurrentes = st.gastosRecurrentes.filter((x) => x.id !== id);
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          if (cleanPath === "/api/reiniciar" && method === "POST") {
+            st.ingresos = [];
+            if (body.alcance === "todo") {
+              st.gastos = []; st.metasAhorro = []; st.gastosRecurrentes = []; st.prioridadesGasto = [];
+            }
+            saveState(user.id, st);
+            return { ok: true };
+          }
+          return {};
+        }
+      };
+    })();
+
+    async function api(url, options = {}) {
+      if (isLocalOfflineMode()) {
+        try {
+          return LocalOfflineBackend.handle(url, options);
+        } catch (err) {
+          if (err.message === "NO_AUTENTICADO") {
+            cerrarSesion();
+            throw err;
+          }
+          alert(err.message);
+          throw err;
+        }
+      }
+
+      const token = localStorage.getItem(TOKEN_KEY);
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      const fullUrl = `${getApiBaseUrl()}${url}`;
+      const res = await fetch(fullUrl, { ...options, headers });
+      const data = await res.json();
+      if (res.status === 401 && !url.startsWith("/api/auth/")) {
+        cerrarSesion();
+        throw new Error(data.error || "Sesión expirada");
+      }
+      if (!res.ok) {
+        alert(data.error || "Error en la solicitud");
+        throw new Error(data.error || "API error");
+      }
+      return data;
+    }
+
+    // --- Auth UI ---
+    function mostrarTabAuth(mode) {
+      authMode = mode;
+      document.getElementById("campoNombreWrap").classList.toggle("hidden", mode !== "registro");
+      document.getElementById("tabLogin").classList.toggle("secondary", mode !== "login");
+      document.getElementById("tabRegistro").classList.toggle("secondary", mode !== "registro");
+      document.getElementById("authSubmitBtn").textContent =
+        mode === "registro" ? "Crear y vincular cuenta" : "Entrar a mi cuenta";
+    }
+
+    function guardarServerUrl() {
+      const val = document.getElementById("serverUrlInput").value.trim().replace(/\/+$/, "");
+      localStorage.setItem(SERVER_URL_KEY, val);
+      alert(val ? `Conectado al servidor: ${val}` : "Usando modo local sin conexión en este teléfono.");
+    }
+
+    async function enviarAuth() {
+      const nombre = document.getElementById("authNombre").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+
+      const endpoint = authMode === "registro" ? "/api/auth/registro" : "/api/auth/login";
+      const payload = authMode === "registro" ? { nombre, email, password } : { email, password };
+      const res = await api(endpoint, { method: "POST", body: JSON.stringify(payload) });
+
+      localStorage.setItem(TOKEN_KEY, res.token);
+      localStorage.setItem(USER_KEY, JSON.stringify(res.usuario));
+      mostrarApp();
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      localStorage.removeItem("finanzas_local_session");
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    function mostrarApp() {
+      const user = JSON.parse(localStorage.getItem(USER_KEY) || "null");
+      if (!user) {
+        document.getElementById("authScreen").classList.remove("hidden");
+        document.getElementById("appScreen").classList.add("hidden");
+        return;
+      }
+      document.getElementById("userBadgeName").textContent = user.nombre;
+      document.getElementById("userBadgeEmail").textContent = user.email;
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      cargarTodo();
+    }
+
+    function descargarCsv() {
+      if (isLocalOfflineMode()) {
+        alert("La exportación CSV desde servidor requiere estar conectado a tu servidor API.");
+        return;
+      }
+      const token = localStorage.getItem(TOKEN_KEY);
+      window.location.href = `${getApiBaseUrl()}/api/exportar?formato=csv&token=${encodeURIComponent(token || "")}`;
+    }
+
+    // --- Puente nativo Android para notificaciones y actualización remota ---
+    window.onAndroidUpdateAvailable = (version, notes) => {
+      document.getElementById("updateTitle").textContent = `Nueva versión ${version} disponible en GitHub`;
+      document.getElementById("updateNotes").textContent = notes || "Toca para actualizar sin perder tus datos.";
+      document.getElementById("androidUpdateBanner").classList.remove("hidden");
+    };
+
+    function iniciarActualizacionAndroid() {
+      if (window.AndroidUpdater && typeof window.AndroidUpdater.startUpdate === "function") {
+        window.AndroidUpdater.startUpdate();
+      }
+    }
+
+    function buscarActualizacionManual() {
+      if (window.AndroidUpdater && typeof window.AndroidUpdater.checkForUpdates === "function") {
+        window.AndroidUpdater.checkForUpdates();
+      }
+    }
+
+    // --- Resto de la aplicación ---
+    function getMesQuery() {
+      const mes = document.getElementById("filtroMes").value;
+      return mes ? `?mes=${encodeURIComponent(mes)}` : "";
+    }
+
+    function limpiarFiltroMes() {
+      document.getElementById("filtroMes").value = "";
+      cargarTodo();
+    }
+
+    function limpiarFormularioPago() {
+      document.getElementById("pagoMonto").value = "";
+      document.getElementById("pagoDesc").value = "";
+      document.getElementById("planResultado").innerHTML = "";
+    }
+
+    async function cambiarMoneda() {
+      const [moneda, simboloMoneda] = document.getElementById("selectMoneda").value.split("|");
+      await api("/api/configuracion", {
+        method: "PATCH",
+        body: JSON.stringify({ moneda, simboloMoneda }),
+      });
+      await cargarTodo();
+    }
+
+    function renderPrioridadesEditor(guardadas) {
+      const mapGuardadas = new Map((guardadas || []).map((p) => [p.categoria, p]));
+      const lista = BASE_PRIORIDADES.map((b) => ({
+        ...b,
+        peso: mapGuardadas.get(b.categoria)?.peso || 0,
+      }));
+      for (const extra of guardadas || []) {
+        if (!lista.some((x) => x.categoria === extra.categoria)) lista.push(extra);
+      }
+      prioridadesEditables = lista;
+
+      document.getElementById("prioridadesGrid").innerHTML = prioridadesEditables
+        .map((p, idx) => `
+          <div class="prio-item">
+            <div class="prio-item-head">
+              <span>${p.etiqueta}</span>
+              <span class="pill ${p.tipo}">${p.tipo}</span>
+            </div>
+            <label>Peso / prioridad (0 = no incluir)</label>
+            <input type="number" min="0" step="1" value="${p.peso}" oninput="prioridadesEditables[${idx}].peso = Number(this.value || 0)" />
+          </div>
+        `).join("");
+
+      const activas = (guardadas || []).filter((p) => p.peso > 0);
+      document.getElementById("prioridadEstado").textContent = activas.length > 0
+        ? `Activo (${activas.length} categorías definidas manualmente)`
+        : "Modo automático (usando tu historial real de gastos)";
+    }
+
+    function agregarPrioridadExtra() {
+      const cat = document.getElementById("nuevaPrioCat").value.trim();
+      const tipo = document.getElementById("nuevaPrioTipo").value;
+      const peso = Number(document.getElementById("nuevaPrioPeso").value || 0);
+      if (!cat || peso <= 0) {
+        alert("Escribe el nombre de la categoría y un peso mayor a 0.");
+        return;
+      }
+      const slug = cat.toLowerCase().replace(/\s+/g, "_");
+      const existing = prioridadesEditables.find((p) => p.categoria === slug);
+      if (existing) {
+        existing.peso = peso;
+        existing.tipo = tipo;
+      } else {
+        prioridadesEditables.push({ categoria: cat, etiqueta: cat, tipo, peso });
+      }
+      document.getElementById("nuevaPrioCat").value = "";
+      document.getElementById("nuevaPrioPeso").value = "";
+      renderPrioridadesEditor(prioridadesEditables.filter((p) => p.peso > 0));
+    }
+
+    async function guardarPrioridades() {
+      const seleccionadas = prioridadesEditables
+        .filter((p) => Number(p.peso) > 0)
+        .map((p) => ({ categoria: p.categoria, tipo: p.tipo, peso: Number(p.peso) }));
+      await api("/api/prioridades-gasto", {
+        method: "PUT",
+        body: JSON.stringify({ prioridades: seleccionadas }),
+      });
+      await cargarTodo();
+      if (document.getElementById("pagoMonto").value) await simularPago();
+    }
+
+    async function limpiarPrioridades() {
+      await api("/api/prioridades-gasto", { method: "DELETE" });
+      await cargarTodo();
+      if (document.getElementById("pagoMonto").value) await simularPago();
+    }
+
+    async function reiniciarDatos(alcance) {
+      const msg = alcance === "todo"
+        ? "¿Seguro que deseas reiniciar TODOS los pagos, gastos, metas y prioridades de tu cuenta a 0?"
+        : "¿Deseas reiniciar todos los pagos registrados a $0 para probar un nuevo monto?";
+      if (!confirm(msg)) return;
+      await api("/api/reiniciar", { method: "POST", body: JSON.stringify({ alcance }) });
+      limpiarFormularioPago();
+      await cargarTodo();
+    }
+
+    async function cargarTodo() {
+      const q = getMesQuery();
+      const [data, gastosData, ingresosData] = await Promise.all([
+        api(`/api/gestion${q}`),
+        api(`/api/gastos${q}`),
+        api(`/api/ingresos`),
+      ]);
+
+      SIMBOLO = data.configuracion?.simboloMoneda || "$";
+      const monVal = `${data.configuracion?.moneda || "USD"}|${SIMBOLO}`;
+      const sel = document.getElementById("selectMoneda");
+      if ([...sel.options].some((o) => o.value === monVal)) sel.value = monVal;
+
+      renderPrioridadesEditor(data.comoGestionoMisGastos?.prioridadesUsuario || []);
+
+      const r = data.resumenGeneral;
+      const ctrl = data.controlAntiGastoDiario;
+      document.getElementById("kpis").innerHTML = `
+        <div class="kpi"><div class="label">Ingresos</div><div class="value">${SIMBOLO}${fmt(r.totalIngresos)}</div></div>
+        <div class="kpi"><div class="label">Gastado en Consumo</div><div class="value">${SIMBOLO}${fmt(r.totalGastadoEnConsumo)}</div></div>
+        <div class="kpi"><div class="label">Ahorro Acumulado</div><div class="value" style="color:var(--green)">${SIMBOLO}${fmt(data.estadoMetodo503020.ahorro.ahorradoRegistrado)}</div></div>
+        <div class="kpi"><div class="label">Disponible Total</div><div class="value">${SIMBOLO}${fmt(r.saldoDisponibleSinContarMetas)}</div></div>
+        <div class="kpi"><div class="label">Máx. Diario (${ctrl.diasRestantesMes}d)</div><div class="value" style="color:${ctrl.alertaRitmo === 'ritmo_alto' ? 'var(--red)' : 'var(--accent)'}">${SIMBOLO}${fmt(ctrl.maximoDiarioRecomendado)}</div></div>
+      `;
+
+      const ings = ingresosData.ingresos || [];
+      document.getElementById("ingresosLista").innerHTML = ings.length === 0
+        ? `<p class="subtitle">Sin pagos registrados (en $0).</p>`
+        : `<table><thead><tr><th>Fecha</th><th>Descripción</th><th>Monto</th><th></th></tr></thead><tbody>
+            ${ings.slice(0, 6).map(i => `<tr><td>${i.fecha}</td><td>${i.descripcion}</td><td>${SIMBOLO}${fmt(i.monto)}</td><td><button type="button" class="mini danger" onclick="eliminarIngreso('${i.id}')">X</button></td></tr>`).join("")}
+          </tbody></table>`;
+
+      const ranking = data.comoGestionoMisGastos.rankingPorCategoria;
+      document.getElementById("rankingGastos").innerHTML = ranking.length === 0
+        ? `<p class="subtitle">Aún no hay gastos registrados.</p>`
+        : `<table><thead><tr><th>Categoría</th><th>Bloque</th><th>Gastado</th><th>%</th></tr></thead><tbody>
+            ${ranking.map(c => `<tr><td>${c.etiqueta} (${c.cantidadMovimientos})</td><td><span class="pill ${c.tipo}">${c.tipo}</span></td><td>${SIMBOLO}${fmt(c.totalGastado)}</td><td>${c.porcentajeDelGastoTotal}%</td></tr>`).join("")}
+          </tbody></table>`;
+
+      const pCats = data.comoGestionoMisGastos.presupuestoPorCategoria || [];
+      document.getElementById("presupuestoCategorias").innerHTML = pCats.length === 0
+        ? `<p class="subtitle">Registra un ingreso para ver tus límites por categoría.</p>`
+        : `<table><thead><tr><th>Categoría</th><th>Gastado / Sugerido</th><th>Restante</th></tr></thead><tbody>
+            ${pCats.map(c => `<tr><td>${c.etiqueta}</td><td>${SIMBOLO}${fmt(c.gastado)} / ${SIMBOLO}${fmt(c.presupuestoSugerido)}</td><td style="color:${c.restante < 0 ? 'var(--red)' : 'var(--green)'}">${SIMBOLO}${fmt(c.restante)}</td></tr>`).join("")}
+          </tbody></table>`;
+
+      const m = data.estadoMetodo503020;
+      const barClass = (estado) => estado === "excedido" ? "red" : estado === "en_alerta" ? "amber" : "green";
+      document.getElementById("estado503020").innerHTML = `
+        <div><strong>Necesidades (50%)</strong>: ${SIMBOLO}${fmt(m.necesidades.gastadoReal)} / ${SIMBOLO}${fmt(m.necesidades.presupuestoIdeal)}
+          <div class="bar-wrap"><div class="bar ${barClass(m.necesidades.estado)}" style="width:${Math.min(100, m.necesidades.porcentajeUsadoDelBloque)}%"></div></div></div>
+        <div><strong>Deseos (30%)</strong>: ${SIMBOLO}${fmt(m.deseos.gastadoReal)} / ${SIMBOLO}${fmt(m.deseos.presupuestoIdeal)}
+          <div class="bar-wrap"><div class="bar ${barClass(m.deseos.estado)}" style="width:${Math.min(100, m.deseos.porcentajeUsadoDelBloque)}%"></div></div></div>
+        <div><strong>Ahorro a Futuro (20%)</strong>: ${SIMBOLO}${fmt(m.ahorro.ahorradoRegistrado)} / ${SIMBOLO}${fmt(m.ahorro.metaIdeal)}
+          <div class="bar-wrap"><div class="bar green" style="width:${Math.min(100, m.ahorro.cumplimientoPorcentaje)}%"></div></div></div>
+      `;
+
+      const horm = data.analisisGastosHormiga;
+      document.getElementById("hormigaBox").innerHTML = horm.cantidadMovimientos > 0
+        ? `<div class="alert warn"><strong>Gastos hormiga (≤ ${SIMBOLO}${horm.umbralMonto}):</strong> ${horm.cantidadMovimientos} compras suman ${SIMBOLO}${fmt(horm.totalGastosHormiga)}. Reduciéndolos 50% ahorrarías ${SIMBOLO}${fmt(horm.ahorroPotencialAnualProyectado)} al año.</div>`
+        : "";
+
+      document.getElementById("recomendaciones").innerHTML = (data.recomendaciones || []).map(txt => `<div class="alert">${txt}</div>`).join("");
+
+      const metas = data.metasAhorro || [];
+      document.getElementById("metasLista").innerHTML = metas.length === 0
+        ? `<p class="subtitle">Crea una meta para destinar automáticamente tu 20% de ahorro.</p>`
+        : metas.map(meta => `
+            <div class="goal-item">
+              <div class="goal-head">
+                <strong>${meta.nombre}</strong>
+                <span>${SIMBOLO}${fmt(meta.montoActual)} / ${SIMBOLO}${fmt(meta.montoObjetivo)} (${meta.progresoPorcentaje}%)</span>
+              </div>
+              <div class="bar-wrap"><div class="bar green" style="width:${meta.progresoPorcentaje}%"></div></div>
+              <div class="toolbar">
+                <button type="button" class="mini" onclick="aportarMeta('${meta.id}')">+ Aportar</button>
+                <button type="button" class="mini danger" onclick="eliminarMeta('${meta.id}')">Eliminar</button>
+              </div>
+            </div>
+          `).join("");
+
+      const recs = data.compromisosRecurrentes?.detalle || [];
+      document.getElementById("recurrentesLista").innerHTML = recs.length === 0
+        ? `<p class="subtitle">Sin gastos fijos registrados.</p>`
+        : `<table><thead><tr><th>Gasto fijo</th><th>Frecuencia</th><th>Mensual</th><th>Acción</th></tr></thead><tbody>
+            ${recs.map(rec => `<tr><td>${rec.nombre} (${rec.etiqueta})</td><td>${rec.frecuencia} (${SIMBOLO}${fmt(rec.monto)})</td><td>${SIMBOLO}${fmt(rec.equivalenteMensual)}</td><td><button type="button" class="mini" onclick="aplicarRecurrente('${rec.id}')">Registrar</button> <button type="button" class="mini danger" onclick="eliminarRecurrente('${rec.id}')">X</button></td></tr>`).join("")}
+          </tbody></table>`;
+
+      const gastos = gastosData.gastos || [];
+      document.getElementById("ultimosGastos").innerHTML = gastos.length === 0
+        ? `<p class="subtitle">No hay gastos registrados en este período.</p>`
+        : `<table><thead><tr><th>Fecha</th><th>Categoría</th><th>Bloque</th><th>Descripción</th><th>Monto</th><th></th></tr></thead><tbody>
+            ${gastos.slice(0, 20).map(g => `<tr><td>${g.fecha}</td><td>${g.etiqueta}</td><td><span class="pill ${g.tipo}">${g.tipo}</span></td><td>${g.descripcion || "-"}</td><td>${SIMBOLO}${fmt(g.monto)}</td><td><button type="button" class="mini danger" onclick="eliminarGasto('${g.id}')">Eliminar</button></td></tr>`).join("")}
+          </tbody></table>`;
+    }
+
+    function renderPlan(plan) {
+      const d = plan.division;
+      document.getElementById("planResultado").innerHTML = `
+        <div class="alert" style="margin-top:8px">
+          <strong>50% Necesidades:</strong> ${SIMBOLO}${fmt(d.necesidades.montoAsignado)}<br/>
+          ${d.necesidades.asignacionPorCategoria.map(c => `• ${c.etiqueta}: ${SIMBOLO}${fmt(c.montoAsignado)} (${c.porcentajeDentroDelBloque}%)`).join("<br/>")}
+        </div>
+        <div class="alert">
+          <strong>30% Deseos:</strong> ${SIMBOLO}${fmt(d.deseos.montoAsignado)}<br/>
+          ${d.deseos.asignacionPorCategoria.map(c => `• ${c.etiqueta}: ${SIMBOLO}${fmt(c.montoAsignado)} (${c.porcentajeDentroDelBloque}%)`).join("<br/>")}
+        </div>
+        <div class="alert">
+          <strong>20% Ahorro a futuro:</strong> ${SIMBOLO}${fmt(d.ahorro.montoAsignado)}<br/>
+          Proyección: 3 meses ${SIMBOLO}${fmt(plan.ahorroFuturoProyeccion.en3Meses)} | 12 meses ${SIMBOLO}${fmt(plan.ahorroFuturoProyeccion.en12Meses)}
+        </div>
+      `;
+    }
+
+    async function simularPago() {
+      const monto = document.getElementById("pagoMonto").value;
+      const frecuencia = document.getElementById("pagoFrecuencia").value;
+      const plan = await api("/api/metodo-50-30-20/calcular", { method: "POST", body: JSON.stringify({ monto, frecuencia }) });
+      renderPlan(plan);
+    }
+
+    async function registrarPago() {
+      const monto = document.getElementById("pagoMonto").value;
+      const frecuencia = document.getElementById("pagoFrecuencia").value;
+      const descripcion = document.getElementById("pagoDesc").value;
+      const autoApartar20 = document.getElementById("autoApartar20").checked;
+      const res = await api("/api/ingresos", { method: "POST", body: JSON.stringify({ monto, frecuencia, descripcion, autoApartar20 }) });
+      renderPlan(res.planGuiado503020);
+      document.getElementById("pagoMonto").value = "";
+      document.getElementById("pagoDesc").value = "";
+      await cargarTodo();
+    }
+
+    async function eliminarIngreso(id) { await api(`/api/ingresos/${id}`, { method: "DELETE" }); await cargarTodo(); }
+    async function registrarGasto() {
+      const monto = document.getElementById("gastoMonto").value;
+      const categoria = document.getElementById("gastoCategoria").value;
+      const descripcion = document.getElementById("gastoDesc").value;
+      await api("/api/gastos", { method: "POST", body: JSON.stringify({ monto, categoria, descripcion }) });
+      document.getElementById("gastoMonto").value = "";
+      document.getElementById("gastoDesc").value = "";
+      await cargarTodo();
+    }
+    async function eliminarGasto(id) { await api(`/api/gastos/${id}`, { method: "DELETE" }); await cargarTodo(); }
+    async function crearMeta() {
+      const nombre = document.getElementById("metaNombre").value;
+      const montoObjetivo = document.getElementById("metaObjetivo").value;
+      await api("/api/metas-ahorro", { method: "POST", body: JSON.stringify({ nombre, montoObjetivo }) });
+      document.getElementById("metaNombre").value = "";
+      document.getElementById("metaObjetivo").value = "";
+      await cargarTodo();
+    }
+    async function aportarMeta(id) {
+      const val = prompt("¿Cuánto deseas aportar a esta meta?");
+      if (!val) return;
+      await api(`/api/metas-ahorro/${id}/aportar`, { method: "POST", body: JSON.stringify({ monto: Number(val) }) });
+      await cargarTodo();
+    }
+    async function eliminarMeta(id) { await api(`/api/metas-ahorro/${id}`, { method: "DELETE" }); await cargarTodo(); }
+    async function crearRecurrente() {
+      const nombre = document.getElementById("recNombre").value;
+      const monto = document.getElementById("recMonto").value;
+      const frecuencia = document.getElementById("recFreq").value;
+      const categoria = document.getElementById("recCat").value;
+      await api("/api/gastos-recurrentes", { method: "POST", body: JSON.stringify({ nombre, monto, frecuencia, categoria }) });
+      document.getElementById("recNombre").value = "";
+      document.getElementById("recMonto").value = "";
+      await cargarTodo();
+    }
+    async function aplicarRecurrente(id) { await api(`/api/gastos-recurrentes/${id}/registrar`, { method: "POST", body: JSON.stringify({}) }); await cargarTodo(); }
+    async function eliminarRecurrente(id) { await api(`/api/gastos-recurrentes/${id}`, { method: "DELETE" }); await cargarTodo(); }
+
+    // Inicialización
+    if (isFileProtocol()) {
+      document.getElementById("androidServerConfig").classList.remove("hidden");
+      document.getElementById("serverUrlInput").value = localStorage.getItem(SERVER_URL_KEY) || "";
+    }
+    if (window.AndroidUpdater) {
+      document.getElementById("btnCheckUpdate").classList.remove("hidden");
+    }
+    mostrarApp();
+  </script>
+</body>
+</html>

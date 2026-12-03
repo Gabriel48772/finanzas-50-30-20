@@ -1,0 +1,24 @@
+{
+  "name": "finanzas-api",
+  "version": "1.0.0",
+  "description": "API de administracion de gastos personales con metodo 50/30/20 guiado por historial de consumo",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "finanzas",
+    "gastos",
+    "50-30-20",
+    "ahorro",
+    "api"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  }
+}
