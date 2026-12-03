@@ -988,17 +988,17 @@ export function createApp(options = {}) {
   app.post("/api/sueldo", requireAuth, async (req, res) => {
     const {
       mes,
-      guardia,
+      guardia = "",
       fechaInicio = null,
       fechaFin = null,
-      guardiasMonto,
+      guardiasMonto = 0,
       sueldo1,
       sueldo2 = 0,
       pagado = "EN ESPERA",
       nombre = "",
     } = req.body || {};
 
-    if (!guardia || !GUARDIA_TIPOS.includes(guardia)) {
+    if (guardia !== "" && !GUARDIA_TIPOS.includes(guardia)) {
       return res.status(400).json({
         error: `El campo 'guardia' debe ser uno de: ${GUARDIA_TIPOS.join(", ")}.`,
       });
@@ -1017,12 +1017,16 @@ export function createApp(options = {}) {
       validateOptionalMonthFilter(mes) ||
       (start ? start.slice(0, 7) : new Date().toISOString().slice(0, 7));
 
-    const montoTotal = parsePositiveAmount(guardiasMonto, "guardiasMonto");
-    const s2 = Number(sueldo2) || 0;
-    const s1 = sueldo1 !== undefined && sueldo1 !== "" && sueldo1 !== null ? Number(sueldo1) : round2(montoTotal - s2);
-    if (!Number.isFinite(s1) || s1 < 0 || !Number.isFinite(s2) || s2 < 0) {
-      return res.status(400).json({ error: "'sueldo1' y 'sueldo2' deben ser números mayores o iguales a 0." });
+    const montoNum = Number(guardiasMonto ?? 0);
+    if (!Number.isFinite(montoNum) || montoNum < 0) {
+      return res.status(400).json({ error: "El campo 'guardiasMonto' debe ser mayor o igual a 0." });
     }
+    const montoTotal = round2(montoNum);
+    const s2 = round2(Math.max(0, Number(sueldo2) || 0));
+    const s1 =
+      sueldo1 !== undefined && sueldo1 !== "" && sueldo1 !== null
+        ? round2(Math.max(0, Number(sueldo1) || 0))
+        : round2(Math.max(0, montoTotal - s2));
 
     let creado;
     let resumenSueldo;
@@ -1034,8 +1038,8 @@ export function createApp(options = {}) {
         fechaInicio: start,
         fechaFin: end,
         guardiasMonto: montoTotal,
-        sueldo1: round2(s1),
-        sueldo2: round2(s2),
+        sueldo1: s1,
+        sueldo2: s2,
         pagado,
         nombre: String(nombre || "").trim(),
         creadoEn: new Date().toISOString(),
@@ -1046,7 +1050,7 @@ export function createApp(options = {}) {
     });
 
     res.status(201).json({
-      mensaje: `Registro '${guardia}' agregado a Sueldo ${mesValido}.`,
+      mensaje: `Registro agregado a Sueldo ${mesValido}.`,
       registro: creado,
       ...resumenSueldo,
     });
@@ -1061,7 +1065,7 @@ export function createApp(options = {}) {
       if (!reg) return state;
 
       if (body.guardia !== undefined) {
-        if (!GUARDIA_TIPOS.includes(body.guardia)) {
+        if (body.guardia !== "" && !GUARDIA_TIPOS.includes(body.guardia)) {
           const err = new Error(`Guardia inválida: ${body.guardia}`);
           err.status = 400;
           throw err;
@@ -1082,8 +1086,19 @@ export function createApp(options = {}) {
       if (body.fechaFin !== undefined) {
         reg.fechaFin = body.fechaFin ? parseDateISO(body.fechaFin) : null;
       }
+      if (reg.fechaInicio && reg.fechaFin && reg.fechaFin < reg.fechaInicio) {
+        const err = new Error("La fecha fin no puede ser anterior a la fecha inicio.");
+        err.status = 400;
+        throw err;
+      }
       if (body.guardiasMonto !== undefined) {
-        reg.guardiasMonto = parsePositiveAmount(body.guardiasMonto, "guardiasMonto");
+        const m = Number(body.guardiasMonto);
+        if (!Number.isFinite(m) || m < 0) {
+          const err = new Error("El campo 'guardiasMonto' debe ser mayor o igual a 0.");
+          err.status = 400;
+          throw err;
+        }
+        reg.guardiasMonto = round2(m);
       }
       if (body.sueldo1 !== undefined) {
         reg.sueldo1 = round2(Math.max(0, Number(body.sueldo1) || 0));

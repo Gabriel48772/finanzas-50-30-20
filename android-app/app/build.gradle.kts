@@ -12,8 +12,8 @@ if (keystorePropsFile.exists()) {
   keystoreProps.load(keystorePropsFile.inputStream())
 }
 
-val appVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 2
-val appVersionName = (project.findProperty("versionName") as String?) ?: "1.0.1"
+val appVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 3
+val appVersionName = (project.findProperty("versionName") as String?) ?: "1.0.2"
 
 android {
   namespace = "com.gabriel.finanzas503020"

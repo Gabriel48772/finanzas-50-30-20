@@ -151,8 +151,83 @@
       min-height: 76px; background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 8px; padding: 6px; font-size: 0.75rem;
     }
-    .cal-day { font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    .cal-tag { display: block; border-radius: 4px; padding: 2px 4px; margin-bottom: 2px; font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cal-day { font-weight: 700; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .cal-add { opacity: 0.65; cursor: pointer; background: transparent; border: none; color: var(--muted); width: auto; margin: 0; padding: 0 4px; font-size: 0.9rem; }
+    .cal-add:hover { opacity: 1; color: var(--text); }
+    .cal-tag { display: block; border-radius: 4px; padding: 2px 5px; margin-bottom: 3px; font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+    /* Estilo Notion auténtico para el apartado Sueldo */
+    .notion-sheet {
+      background: #191919; border: 1px solid #2b2b2b; border-radius: 12px; padding: 20px; color: #e6e6e6;
+    }
+    .notion-crumb { font-size: 0.8rem; color: #9b9b9b; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .notion-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 14px; color: #ffffff; }
+    .notion-toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; border-bottom: 1px solid #2f2f2f; padding-bottom: 10px; margin-bottom: 0;
+    }
+    .notion-view-tabs { display: flex; gap: 6px; align-items: center; }
+    .notion-tab {
+      background: transparent; color: #9b9b9b; border: none; border-bottom: 2px solid transparent;
+      border-radius: 6px 6px 0 0; padding: 6px 10px; font-size: 0.85rem; width: auto; margin: 0; cursor: pointer;
+    }
+    .notion-tab.active { color: #ffffff; border-bottom-color: #ffffff; background: rgba(255,255,255,0.05); }
+    .notion-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .notion-actions input, .notion-actions select {
+      background: #202020; border: 1px solid #333; color: #e6e6e6; padding: 5px 8px; font-size: 0.8rem; border-radius: 6px; width: auto; margin: 0;
+    }
+    .notion-blue-btn {
+      background: #2383e2; color: #ffffff; border: none; border-radius: 6px; padding: 6px 12px;
+      font-size: 0.84rem; font-weight: 600; width: auto; margin: 0; cursor: pointer;
+    }
+    .notion-blue-btn:hover { background: #1a73cb; }
+    .notion-table-wrap { width: 100%; overflow-x: auto; }
+    .notion-table {
+      width: 100%; border-collapse: collapse; font-size: 0.85rem; display: table; min-width: 780px;
+    }
+    .notion-table th {
+      text-align: left; font-weight: 500; color: #9b9b9b; padding: 8px 10px;
+      border-bottom: 1px solid #2f2f2f; border-right: 1px solid #272727; font-size: 0.8rem; user-select: none;
+    }
+    .notion-table th.num, .notion-table td.num { text-align: right; }
+    .notion-table td {
+      padding: 0; border-bottom: 1px solid #272727; border-right: 1px solid #232323;
+      height: 36px; vertical-align: middle; position: relative;
+    }
+    .notion-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
+    .notion-cell {
+      padding: 6px 10px; min-height: 35px; display: flex; align-items: center; cursor: pointer; width: 100%;
+    }
+    .notion-cell.num { justify-content: flex-end; font-variant-numeric: tabular-nums; }
+    .notion-inline-input {
+      width: 100%; height: 35px; margin: 0; padding: 6px 10px; border: 1px solid #2383e2;
+      border-radius: 0; background: #222831; color: #fff; font-size: 0.85rem; outline: none;
+    }
+    .notion-inline-input.num { text-align: right; }
+    .notion-new-row td {
+      padding: 8px 10px; color: #7f7f7f; cursor: pointer; font-size: 0.84rem; border-right: none;
+    }
+    .notion-new-row:hover td { color: #d4d4d4; background: rgba(255,255,255,0.04); }
+    .notion-suma-row td {
+      padding: 8px 10px; border-bottom: none; border-right: none; color: #9b9b9b; font-size: 0.82rem; font-variant-numeric: tabular-nums;
+    }
+    .notion-suma-val { color: #ffffff; font-weight: 600; margin-left: 4px; }
+    .notion-popover {
+      position: fixed; z-index: 9999; background: #252525; border: 1px solid #3c3c3c;
+      border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); padding: 8px; min-width: 220px;
+    }
+    .notion-pop-opt {
+      display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px;
+      cursor: pointer; font-size: 0.83rem;
+    }
+    .notion-pop-opt:hover { background: rgba(255,255,255,0.08); }
+    .notion-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9998;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .notion-modal {
+      background: #1f1f1f; border: 1px solid #353535; border-radius: 12px; padding: 20px;
+      width: 100%; max-width: 480px; color: #f1f5f9;
+    }
   </style>
 </head>
 <body>
@@ -231,90 +306,91 @@
         <button id="navSueldoBtn" type="button" class="secondary" onclick="cambiarVistaPrincipal('sueldo')">💰 Sueldo y Guardias (Notion)</button>
       </div>
 
-      <!-- Apartado Sueldo y Guardias -->
+      <!-- Apartado Sueldo y Guardias (réplica interactiva estilo Notion) -->
       <div id="sueldoView" class="hidden">
-        <div class="card">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
-            <div>
-              <h2 id="sueldoTitulo" style="margin:0;">SUELDO DEL MES 💰</h2>
-              <div class="subtitle">Registra tus guardias, bonos y quincenas (Sueldo 1 y Sueldo 2) y envíalos directo al método 50/30/20</div>
-            </div>
-            <div class="toolbar">
-              <input id="sueldoMes" type="month" onchange="cargarSueldo()" />
-              <button type="button" class="mini secondary" onclick="cambiarSubVistaSueldo('tabla')">📋 Tabla</button>
-              <button type="button" class="mini secondary" onclick="cambiarSubVistaSueldo('calendario')">📅 Vista de calendario</button>
-              <button type="button" class="mini secondary" onclick="cargarPlantillaSueldoBase()">+ Base (Bono + Sueldo)</button>
-            </div>
+        <div class="notion-sheet">
+          <div class="notion-crumb">
+            <span>🔖 SUELDO 💰</span>
+            <span>/</span>
+            <span id="sueldoCrumbMes">SUELDO DE NOVIEMBRE 💰</span>
           </div>
+          <h2 id="sueldoTitulo" class="notion-title">SUELDO DE NOVIEMBRE 💰</h2>
 
-          <div class="kpi-grid" id="sueldoKpis"></div>
-
-          <div class="row-3">
-            <div>
-              <label>Guardias / Concepto</label>
-              <select id="sGuardia">
-                <option value="Guardia de fin de semana">Guardia de fin de semana</option>
-                <option value="Guardia nocturna">Guardia nocturna</option>
-                <option value="Guardia completa">Guardia completa</option>
-                <option value="Horas extras">Horas extras</option>
-                <option value="Actividad especial">Actividad especial</option>
-                <option value="BONO">BONO</option>
-                <option value="SUELDO">SUELDO</option>
-                <option value="CESTA TICKET">CESTA TICKET</option>
-              </select>
+          <div class="notion-toolbar">
+            <div class="notion-view-tabs">
+              <button id="tabSueldoTabla" type="button" class="notion-tab active" onclick="cambiarSubVistaSueldo('tabla')">📋 Vista de tabla</button>
+              <button id="tabSueldoCal" type="button" class="notion-tab" onclick="cambiarSubVistaSueldo('calendario')">📅 Vista de calendario</button>
             </div>
-            <div>
-              <label>Fecha inicio (opcional)</label>
-              <input id="sFechaInicio" type="date" />
-            </div>
-            <div>
-              <label>Fecha fin (rango opcional)</label>
-              <input id="sFechaFin" type="date" />
-            </div>
-          </div>
-
-          <div class="row-3">
-            <div>
-              <label>GUARDIAS / Monto total</label>
-              <input id="sMonto" type="number" step="0.01" placeholder="Ej: 50" oninput="autocompletarSueldo1()" />
-            </div>
-            <div>
-              <label>SUELDO 1 (1ra parte)</label>
-              <input id="sSueldo1" type="number" step="0.01" placeholder="Auto = Total - Sueldo 2" />
-            </div>
-            <div>
-              <label>SUELDO 2 (2da parte)</label>
-              <input id="sSueldo2" type="number" step="0.01" value="0" oninput="autocompletarSueldo1()" />
-            </div>
-          </div>
-
-          <div class="row-3" style="align-items:end;">
-            <div>
-              <label>PAGADO</label>
-              <select id="sPagado">
+            <div class="notion-actions">
+              <input id="sueldoMes" type="month" onchange="cargarSueldo()" title="Hoja del mes" />
+              <input id="sueldoBuscar" type="search" placeholder="🔍 Buscar..." oninput="renderizarSueldoActual()" />
+              <select id="sueldoFiltroEstado" onchange="renderizarSueldoActual()" title="Filtrar estado">
+                <option value="TODOS">Todos</option>
                 <option value="EN ESPERA">EN ESPERA</option>
                 <option value="PAGADO">PAGADO</option>
               </select>
-            </div>
-            <div>
-              <label>Nombre / Nota (opcional)</label>
-              <input id="sNombre" type="text" placeholder="Ej: Guardia turno noche" />
-            </div>
-            <div>
-              <button type="button" onclick="agregarRegistroSueldo()">+ Nuevo registro</button>
+              <button type="button" class="mini secondary" onclick="cargarPlantillaSueldoBase()" title="Agregar filas base de BONO y SUELDO">+ Base</button>
+              <button type="button" class="notion-blue-btn" onclick="crearFilaInlineNotion()">Nuevo</button>
             </div>
           </div>
 
-          <div id="sueldoTablaWrap" style="margin-top:12px;"></div>
+          <div id="sueldoTablaWrap" class="notion-table-wrap"></div>
           <div id="sueldoCalendarioWrap" class="hidden" style="margin-top:12px;"></div>
-          <div id="sueldoSumaBar" class="suma-row"></div>
 
-          <div class="toolbar" style="margin-top:14px;">
+          <div class="toolbar" style="margin-top:16px; padding-top:12px; border-top:1px solid #2f2f2f;">
+            <span class="subtitle" style="margin-right:4px;">Pasar cobro a tu presupuesto 50/30/20:</span>
             <button type="button" class="mini" onclick="cobrarSueldoAl503020('sueldo1')">Enviar SUELDO 1 al 50/30/20</button>
             <button type="button" class="mini" onclick="cobrarSueldoAl503020('sueldo2')">Enviar SUELDO 2 al 50/30/20</button>
             <button type="button" class="mini secondary" onclick="cobrarSueldoAl503020('total')">Enviar SUMA TOTAL al 50/30/20</button>
           </div>
           <div id="sueldoPlanResultado"></div>
+        </div>
+      </div>
+
+      <!-- Popover y Modal estilo Notion para editar celdas de Fecha / Guardias / Calendario -->
+      <div id="notionPopover" class="notion-popover hidden"></div>
+      <div id="notionModalBackdrop" class="notion-modal-backdrop hidden" onclick="if(event.target===this) cerrarModalNotion()">
+        <div class="notion-modal">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0; font-size:1.05rem;">Editar registro</h3>
+            <button type="button" class="mini secondary" onclick="cerrarModalNotion()">Cerrar</button>
+          </div>
+          <input id="mId" type="hidden" />
+          <label>Guardias</label>
+          <select id="mGuardia">
+            <option value="">Sin asignar</option>
+            <option value="Guardia de fin de semana">Guardia de fin de semana</option>
+            <option value="Guardia nocturna">Guardia nocturna</option>
+            <option value="Guardia completa">Guardia completa</option>
+            <option value="Horas extras">Horas extras</option>
+            <option value="Actividad especial">Actividad especial</option>
+            <option value="BONO">BONO</option>
+            <option value="SUELDO">SUELDO</option>
+            <option value="CESTA TICKET">CESTA TICKET</option>
+          </select>
+          <div class="row-2">
+            <div><label>Fecha inicio</label><input id="mFechaInicio" type="date" /></div>
+            <div><label>Fecha fin (opcional)</label><input id="mFechaFin" type="date" /></div>
+          </div>
+          <div class="row-3">
+            <div><label>GUARDIAS</label><input id="mMonto" type="number" step="0.01" min="0" /></div>
+            <div><label>SUELDO 1</label><input id="mSueldo1" type="number" step="0.01" min="0" /></div>
+            <div><label>SUELDO 2</label><input id="mSueldo2" type="number" step="0.01" min="0" /></div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label>PAGADO</label>
+              <select id="mPagado">
+                <option value="EN ESPERA">EN ESPERA</option>
+                <option value="PAGADO">PAGADO</option>
+              </select>
+            </div>
+            <div><label>Nombre</label><input id="mNombre" type="text" placeholder="Nota opcional" /></div>
+          </div>
+          <div class="row-2" style="margin-top:6px;">
+            <button type="button" class="danger" onclick="eliminarDesdeModalNotion()">Eliminar</button>
+            <button type="button" onclick="guardarModalNotion()">Guardar cambios</button>
+          </div>
         </div>
       </div>
 
@@ -811,12 +887,13 @@
           }
           if (cleanPath === "/api/sueldo" && method === "POST") {
             st.sueldoRegistros = st.sueldoRegistros || [];
-            const mTot = round2(body.guardiasMonto);
-            const s2 = round2(Number(body.sueldo2) || 0);
-            const s1 = body.sueldo1 !== undefined && body.sueldo1 !== "" ? round2(body.sueldo1) : round2(mTot - s2);
-            st.sueldoRegistros.push({ id: crypto.randomUUID(), mes: body.mes || new Date().toISOString().slice(0, 7), guardia: body.guardia, fechaInicio: body.fechaInicio || null, fechaFin: body.fechaFin || null, guardiasMonto: mTot, sueldo1: s1, sueldo2: s2, pagado: body.pagado || "EN ESPERA", nombre: body.nombre || "" });
+            const mTot = round2(Math.max(0, Number(body.guardiasMonto) || 0));
+            const s2 = round2(Math.max(0, Number(body.sueldo2) || 0));
+            const s1 = body.sueldo1 !== undefined && body.sueldo1 !== "" && body.sueldo1 !== null ? round2(Math.max(0, Number(body.sueldo1) || 0)) : round2(Math.max(0, mTot - s2));
+            const nuevo = { id: crypto.randomUUID(), mes: body.mes || new Date().toISOString().slice(0, 7), guardia: body.guardia ?? "", fechaInicio: body.fechaInicio || null, fechaFin: body.fechaFin || null, guardiasMonto: mTot, sueldo1: s1, sueldo2: s2, pagado: body.pagado || "EN ESPERA", nombre: body.nombre || "" };
+            st.sueldoRegistros.push(nuevo);
             saveState(user.id, st);
-            return { ok: true };
+            return { registro: nuevo };
           }
           if (cleanPath === "/api/sueldo/cobrar" && method === "POST") {
             const mes = body.mes || new Date().toISOString().slice(0, 7);
@@ -1250,10 +1327,23 @@
     async function aplicarRecurrente(id) { await api(`/api/gastos-recurrentes/${id}/registrar`, { method: "POST", body: JSON.stringify({}) }); await cargarTodo(); }
     async function eliminarRecurrente(id) { await api(`/api/gastos-recurrentes/${id}`, { method: "DELETE" }); await cargarTodo(); }
 
-    // --- Lógica del Apartado Sueldo y Guardias (estilo Notion) ---
+    // --- Lógica del Apartado Sueldo y Guardias (réplica interactiva de Notion) ---
     let vistaPrincipal = "panel";
     let subVistaSueldo = "tabla";
+    let sueldoCache = { mes: "", registros: [], totales: { sumaGuardias: 0, sumaSueldo1: 0, sumaSueldo2: 0 } };
     const MESES_ES = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+    const GUARDIAS_OPCIONES = [
+      "Guardia de fin de semana",
+      "Guardia nocturna",
+      "Guardia completa",
+      "Horas extras",
+      "Actividad especial",
+      "BONO",
+      "SUELDO",
+      "CESTA TICKET",
+    ];
+
+    const escHtml = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
     function cambiarVistaPrincipal(vista) {
       vistaPrincipal = vista;
@@ -1268,6 +1358,8 @@
       subVistaSueldo = sub;
       document.getElementById("sueldoTablaWrap").classList.toggle("hidden", sub !== "tabla");
       document.getElementById("sueldoCalendarioWrap").classList.toggle("hidden", sub !== "calendario");
+      document.getElementById("tabSueldoTabla").classList.toggle("active", sub === "tabla");
+      document.getElementById("tabSueldoCal").classList.toggle("active", sub === "calendario");
     }
 
     function badgeClassForGuardia(g) {
@@ -1280,7 +1372,7 @@
     }
 
     function formatFechaNotion(inicio, fin) {
-      if (!inicio) return "-";
+      if (!inicio) return `<span style="color:#666;">Vacío</span>`;
       const f = (iso) => {
         const [y, m, d] = iso.split("-").map(Number);
         return `${d} de ${MESES_ES[m - 1].toLowerCase()} de ${y}`;
@@ -1288,13 +1380,22 @@
       return fin ? `${f(inicio)} → ${f(fin)}` : f(inicio);
     }
 
-    function autocompletarSueldo1() {
-      const total = Number(document.getElementById("sMonto").value || 0);
-      const s2 = Number(document.getElementById("sSueldo2").value || 0);
-      if (total > 0) {
-        document.getElementById("sSueldo1").value = Math.max(0, total - s2).toFixed(2);
-      }
+    function formatMoneyNotion(n) {
+      const val = Number(n || 0);
+      const numStr = val.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return SIMBOLO === "$" ? `${numStr} US$` : `${numStr} ${SIMBOLO}`;
     }
+
+    function cerrarPopoverNotion() {
+      document.getElementById("notionPopover").classList.add("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const pop = document.getElementById("notionPopover");
+      if (!pop.classList.contains("hidden") && !pop.contains(e.target) && !e.target.closest("[data-notion-trigger]")) {
+        cerrarPopoverNotion();
+      }
+    });
 
     async function cargarSueldo() {
       const inputMes = document.getElementById("sueldoMes");
@@ -1303,47 +1404,237 @@
       }
       const mes = inputMes.value;
       const [anio, mIdx] = mes.split("-").map(Number);
-      document.getElementById("sueldoTitulo").textContent = `SUELDO DE ${MESES_ES[mIdx - 1]} ${anio} 💰`;
+      const tituloMes = `SUELDO DE ${MESES_ES[mIdx - 1]} ${anio} 💰`;
+      document.getElementById("sueldoTitulo").textContent = tituloMes;
+      document.getElementById("sueldoCrumbMes").textContent = tituloMes;
 
       const data = await api(`/api/sueldo?mes=${encodeURIComponent(mes)}`);
-      const t = data.totales;
-      document.getElementById("sueldoKpis").innerHTML = `
-        <div class="kpi"><div class="label">SUMA GUARDIAS + SUELDO</div><div class="value">${SIMBOLO}${fmt(t.sumaGuardias)}</div></div>
-        <div class="kpi"><div class="label">SUMA SUELDO 1</div><div class="value" style="color:var(--accent)">${SIMBOLO}${fmt(t.sumaSueldo1)}</div></div>
-        <div class="kpi"><div class="label">SUMA SUELDO 2</div><div class="value" style="color:var(--amber)">${SIMBOLO}${fmt(t.sumaSueldo2)}</div></div>
-        <div class="kpi"><div class="label">Pagado / En Espera</div><div class="value" style="color:var(--green)">${SIMBOLO}${fmt(t.totalPagado)} / ${SIMBOLO}${fmt(t.totalEnEspera)}</div></div>
+      sueldoCache = { mes, registros: data.registros || [], totales: data.totales };
+      renderizarSueldoActual();
+    }
+
+    function renderizarSueldoActual() {
+      const buscar = (document.getElementById("sueldoBuscar")?.value || "").trim().toLowerCase();
+      const est = document.getElementById("sueldoFiltroEstado")?.value || "TODOS";
+
+      const rows = (sueldoCache.registros || []).filter((r) => {
+        if (est !== "TODOS" && r.pagado !== est) return false;
+        if (buscar) {
+          const hay = `${r.guardia || ""} ${r.nombre || ""} ${r.fechaInicio || ""}`.toLowerCase();
+          if (!hay.includes(buscar)) return false;
+        }
+        return true;
+      });
+
+      const sumG = rows.reduce((a, r) => a + (Number(r.guardiasMonto) || 0), 0);
+      const sumS1 = rows.reduce((a, r) => a + (Number(r.sueldo1) || 0), 0);
+      const sumS2 = rows.reduce((a, r) => a + (Number(r.sueldo2) || 0), 0);
+
+      document.getElementById("sueldoTablaWrap").innerHTML = `
+        <table class="notion-table">
+          <thead>
+            <tr>
+              <th style="min-width:210px;">✳ Guardias</th>
+              <th style="min-width:250px;">📅 Fecha</th>
+              <th class="num" style="min-width:120px;"># GUARDIAS</th>
+              <th class="num" style="min-width:120px;"># SUELDO 1</th>
+              <th class="num" style="min-width:120px;"># SUELDO 2</th>
+              <th style="min-width:140px;">Aa Nombre</th>
+              <th style="min-width:110px;">● PAGADO</th>
+              <th style="width:44px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r) => `
+              <tr>
+                <td>
+                  <div class="notion-cell" data-notion-trigger="1" onclick="abrirMenuGuardia('${r.id}', this)">
+                    ${r.guardia
+                      ? `<span class="g-badge ${badgeClassForGuardia(r.guardia)}"><span class="g-dot"></span>${escHtml(r.guardia)}</span>`
+                      : `<span style="color:#666;">Seleccionar...</span>`}
+                  </div>
+                </td>
+                <td>
+                  <div class="notion-cell" data-notion-trigger="1" onclick="abrirEditorFecha('${r.id}', this)">
+                    ${formatFechaNotion(r.fechaInicio, r.fechaFin)}
+                  </div>
+                </td>
+                <td class="num">
+                  <div class="notion-cell num" onclick="editarNumeroInline('${r.id}', 'guardiasMonto', ${Number(r.guardiasMonto) || 0}, this)">
+                    ${Number(r.guardiasMonto) > 0 ? formatMoneyNotion(r.guardiasMonto) : `<span style="color:#666;">0,00</span>`}
+                  </div>
+                </td>
+                <td class="num">
+                  <div class="notion-cell num" onclick="editarNumeroInline('${r.id}', 'sueldo1', ${Number(r.sueldo1) || 0}, this)">
+                    ${Number(r.sueldo1) > 0 ? formatMoneyNotion(r.sueldo1) : `<span style="color:#555;"></span>`}
+                  </div>
+                </td>
+                <td class="num">
+                  <div class="notion-cell num" onclick="editarNumeroInline('${r.id}', 'sueldo2', ${Number(r.sueldo2) || 0}, this)">
+                    ${Number(r.sueldo2) > 0 ? formatMoneyNotion(r.sueldo2) : `<span style="color:#555;"></span>`}
+                  </div>
+                </td>
+                <td>
+                  <div class="notion-cell" onclick="editarTextoInline('${r.id}', this)">
+                    ${r.nombre ? escHtml(r.nombre) : `<span style="color:#555;"></span>`}
+                  </div>
+                </td>
+                <td>
+                  <div class="notion-cell">
+                    <button type="button" class="status-btn ${r.pagado === 'PAGADO' ? 'status-pagado' : 'status-espera'}" onclick="togglePagadoSueldo('${r.id}', '${r.pagado}')">${r.pagado}</button>
+                  </div>
+                </td>
+                <td style="text-align:center;">
+                  <button type="button" class="mini danger" title="Eliminar fila" onclick="eliminarRegistroSueldo('${r.id}')">✕</button>
+                </td>
+              </tr>
+            `).join("")}
+            <tr class="notion-new-row" onclick="crearFilaInlineNotion()">
+              <td colspan="8">+ Nueva página</td>
+            </tr>
+            <tr class="notion-suma-row">
+              <td></td>
+              <td></td>
+              <td class="num">SUMA <span class="notion-suma-val">${formatMoneyNotion(sumG)}</span></td>
+              <td class="num">SUMA <span class="notion-suma-val">${formatMoneyNotion(sumS1)}</span></td>
+              <td class="num">SUMA <span class="notion-suma-val">${formatMoneyNotion(sumS2)}</span></td>
+              <td colspan="3"></td>
+            </tr>
+          </tbody>
+        </table>
       `;
 
-      const rows = data.registros || [];
-      document.getElementById("sueldoTablaWrap").innerHTML = rows.length === 0
-        ? `<p class="subtitle">No hay guardias o sueldos registrados en este mes. Agrega uno arriba o pulsa "+ Base (Bono + Sueldo)".</p>`
-        : `<table>
-            <thead>
-              <tr><th>Guardias</th><th>Fecha</th><th>GUARDIAS</th><th>SUELDO 1</th><th>SUELDO 2</th><th>PAGADO</th><th>Nombre</th><th></th></tr>
-            </thead>
-            <tbody>
-              ${rows.map(r => `
-                <tr>
-                  <td><span class="g-badge ${badgeClassForGuardia(r.guardia)}"><span class="g-dot"></span>${r.guardia}</span></td>
-                  <td>${formatFechaNotion(r.fechaInicio, r.fechaFin)}</td>
-                  <td>${SIMBOLO}${fmt(r.guardiasMonto)}</td>
-                  <td>${r.sueldo1 > 0 ? `${SIMBOLO}${fmt(r.sueldo1)}` : ""}</td>
-                  <td>${r.sueldo2 > 0 ? `${SIMBOLO}${fmt(r.sueldo2)}` : ""}</td>
-                  <td><button type="button" class="status-btn ${r.pagado === 'PAGADO' ? 'status-pagado' : 'status-espera'}" onclick="togglePagadoSueldo('${r.id}', '${r.pagado}')">${r.pagado}</button></td>
-                  <td>${r.nombre || ""}</td>
-                  <td><button type="button" class="mini danger" onclick="eliminarRegistroSueldo('${r.id}')">X</button></td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>`;
+      renderCalendarioSueldo(sueldoCache.mes, rows);
+    }
 
-      document.getElementById("sueldoSumaBar").innerHTML = `
-        <span><strong>SUMA GUARDIAS:</strong> ${SIMBOLO}${fmt(t.sumaGuardias)}</span>
-        <span><strong>SUMA SUELDO 1:</strong> ${SIMBOLO}${fmt(t.sumaSueldo1)}</span>
-        <span><strong>SUMA SUELDO 2:</strong> ${SIMBOLO}${fmt(t.sumaSueldo2)}</span>
+    function abrirMenuGuardia(id, cellEl) {
+      cerrarPopoverNotion();
+      const pop = document.getElementById("notionPopover");
+      const rect = cellEl.getBoundingClientRect();
+      pop.style.top = `${Math.min(window.innerHeight - 320, rect.bottom + 4)}px`;
+      pop.style.left = `${Math.min(window.innerWidth - 250, rect.left)}px`;
+      pop.innerHTML = `
+        <div style="font-size:0.75rem; color:#9b9b9b; padding:2px 6px 6px;">Selecciona una opción</div>
+        ${GUARDIAS_OPCIONES.map((op) => `
+          <div class="notion-pop-opt" onclick="guardarPropiedadSueldo('${id}', { guardia: '${op}' })">
+            <span class="g-badge ${badgeClassForGuardia(op)}"><span class="g-dot"></span>${op}</span>
+          </div>
+        `).join("")}
+        <div class="notion-pop-opt" style="color:#9b9b9b;" onclick="guardarPropiedadSueldo('${id}', { guardia: '' })">Limpiar</div>
       `;
+      pop.classList.remove("hidden");
+    }
 
-      renderCalendarioSueldo(mes, rows);
+    function abrirEditorFecha(id, cellEl) {
+      cerrarPopoverNotion();
+      const reg = sueldoCache.registros.find((r) => r.id === id);
+      if (!reg) return;
+      const pop = document.getElementById("notionPopover");
+      const rect = cellEl.getBoundingClientRect();
+      pop.style.top = `${Math.min(window.innerHeight - 230, rect.bottom + 4)}px`;
+      pop.style.left = `${Math.min(window.innerWidth - 270, rect.left)}px`;
+      pop.innerHTML = `
+        <label style="margin-bottom:2px;">Fecha inicio</label>
+        <input id="popFechaInicio" type="date" value="${reg.fechaInicio || ""}" style="margin-bottom:8px;" />
+        <label style="margin-bottom:2px;">Fecha fin (rango opcional)</label>
+        <input id="popFechaFin" type="date" value="${reg.fechaFin || ""}" style="margin-bottom:10px;" />
+        <div class="row-2" style="gap:6px;">
+          <button type="button" class="mini secondary" onclick="guardarPropiedadSueldo('${id}', { fechaInicio: null, fechaFin: null })">Quitar fecha</button>
+          <button type="button" class="mini" onclick="guardarFechaDesdePopover('${id}')">Guardar</button>
+        </div>
+      `;
+      pop.classList.remove("hidden");
+    }
+
+    async function guardarFechaDesdePopover(id) {
+      const fechaInicio = document.getElementById("popFechaInicio").value || null;
+      const fechaFin = document.getElementById("popFechaFin").value || null;
+      await guardarPropiedadSueldo(id, { fechaInicio, fechaFin });
+    }
+
+    function editarNumeroInline(id, campo, valorActual, cellEl) {
+      if (cellEl.querySelector("input")) return;
+      const input = document.createElement("input");
+      input.type = "number";
+      input.step = "0.01";
+      input.min = "0";
+      input.className = "notion-inline-input num";
+      input.value = valorActual ? String(valorActual) : "";
+      cellEl.replaceWith(input);
+      input.focus();
+      input.select();
+
+      let saved = false;
+      const commit = async () => {
+        if (saved) return;
+        saved = true;
+        const nuevo = Math.max(0, Number(input.value || 0));
+        const reg = sueldoCache.registros.find((r) => r.id === id);
+        const patch = { [campo]: nuevo };
+        // Si editas GUARDIAS y no usaste SUELDO 2 (o SUELDO 1 seguía igual al viejo monto), sincroniza SUELDO 1
+        if (campo === "guardiasMonto" && reg && (Number(reg.sueldo2) || 0) === 0 && ((Number(reg.sueldo1) || 0) === 0 || Number(reg.sueldo1) === Number(reg.guardiasMonto))) {
+          patch.sueldo1 = nuevo;
+        }
+        await guardarPropiedadSueldo(id, patch);
+      };
+      input.addEventListener("blur", commit);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); input.blur(); }
+        if (e.key === "Escape") { saved = true; renderizarSueldoActual(); }
+      });
+    }
+
+    function editarTextoInline(id, cellEl) {
+      if (cellEl.querySelector("input")) return;
+      const reg = sueldoCache.registros.find((r) => r.id === id);
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "notion-inline-input";
+      input.value = reg?.nombre || "";
+      cellEl.replaceWith(input);
+      input.focus();
+
+      let saved = false;
+      const commit = async () => {
+        if (saved) return;
+        saved = true;
+        await guardarPropiedadSueldo(id, { nombre: input.value.trim() });
+      };
+      input.addEventListener("blur", commit);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); input.blur(); }
+        if (e.key === "Escape") { saved = true; renderizarSueldoActual(); }
+      });
+    }
+
+    async function guardarPropiedadSueldo(id, patch) {
+      cerrarPopoverNotion();
+      await api(`/api/sueldo/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      await cargarSueldo();
+    }
+
+    async function crearFilaInlineNotion(fechaOpcional = null) {
+      const mes = document.getElementById("sueldoMes").value || new Date().toISOString().slice(0, 7);
+      const res = await api("/api/sueldo", {
+        method: "POST",
+        body: JSON.stringify({
+          mes,
+          guardia: "Guardia nocturna",
+          fechaInicio: fechaOpcional,
+          guardiasMonto: 0,
+          sueldo1: 0,
+          sueldo2: 0,
+          pagado: "EN ESPERA",
+          nombre: "",
+        }),
+      });
+      await cargarSueldo();
+      if (fechaOpcional && res?.registro?.id) {
+        abrirModalNotion(res.registro.id);
+      }
     }
 
     function renderCalendarioSueldo(mes, rows) {
@@ -1352,39 +1643,62 @@
       const daysInMonth = new Date(year, month, 0).getDate();
       const diasSem = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
-      let html = `<div class="cal-grid">${diasSem.map(d => `<div class="cal-head">${d}</div>`).join("")}`;
+      let html = `<div class="cal-grid">${diasSem.map((d) => `<div class="cal-head">${d}</div>`).join("")}`;
       for (let i = 0; i < firstDay; i++) html += `<div></div>`;
       for (let day = 1; day <= daysInMonth; day++) {
         const iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-        const items = rows.filter(r => r.fechaInicio && iso >= r.fechaInicio && iso <= (r.fechaFin || r.fechaInicio));
-        html += `<div class="cal-cell"><div class="cal-day">${day}</div>${items.map(it => `<span class="cal-tag ${badgeClassForGuardia(it.guardia)}">${it.guardia} (${SIMBOLO}${fmt(it.guardiasMonto)})</span>`).join("")}</div>`;
+        const items = rows.filter((r) => r.fechaInicio && iso >= r.fechaInicio && iso <= (r.fechaFin || r.fechaInicio));
+        html += `<div class="cal-cell">
+          <div class="cal-day">
+            <span>${day}</span>
+            <button type="button" class="cal-add" title="Agregar en ${iso}" onclick="crearFilaInlineNotion('${iso}')">+</button>
+          </div>
+          ${items.map((it) => `<span class="cal-tag ${badgeClassForGuardia(it.guardia)}" onclick="abrirModalNotion('${it.id}')">${escHtml(it.guardia || "Sin etiqueta")} (${formatMoneyNotion(it.guardiasMonto)})</span>`).join("")}
+        </div>`;
       }
       html += `</div>`;
       document.getElementById("sueldoCalendarioWrap").innerHTML = html;
     }
 
-    async function agregarRegistroSueldo() {
-      const mes = document.getElementById("sueldoMes").value || new Date().toISOString().slice(0, 7);
-      const guardia = document.getElementById("sGuardia").value;
-      const fechaInicio = document.getElementById("sFechaInicio").value || null;
-      const fechaFin = document.getElementById("sFechaFin").value || null;
-      const guardiasMonto = document.getElementById("sMonto").value;
-      const sueldo1 = document.getElementById("sSueldo1").value;
-      const sueldo2 = document.getElementById("sSueldo2").value || 0;
-      const pagado = document.getElementById("sPagado").value;
-      const nombre = document.getElementById("sNombre").value;
+    function abrirModalNotion(id) {
+      const r = sueldoCache.registros.find((x) => x.id === id);
+      if (!r) return;
+      document.getElementById("mId").value = r.id;
+      document.getElementById("mGuardia").value = r.guardia || "";
+      document.getElementById("mFechaInicio").value = r.fechaInicio || "";
+      document.getElementById("mFechaFin").value = r.fechaFin || "";
+      document.getElementById("mMonto").value = Number(r.guardiasMonto) || 0;
+      document.getElementById("mSueldo1").value = Number(r.sueldo1) || 0;
+      document.getElementById("mSueldo2").value = Number(r.sueldo2) || 0;
+      document.getElementById("mPagado").value = r.pagado || "EN ESPERA";
+      document.getElementById("mNombre").value = r.nombre || "";
+      document.getElementById("notionModalBackdrop").classList.remove("hidden");
+    }
 
-      await api("/api/sueldo", {
-        method: "POST",
-        body: JSON.stringify({ mes, guardia, fechaInicio, fechaFin, guardiasMonto, sueldo1, sueldo2, pagado, nombre }),
-      });
-      document.getElementById("sMonto").value = "";
-      document.getElementById("sSueldo1").value = "";
-      document.getElementById("sSueldo2").value = "0";
-      document.getElementById("sNombre").value = "";
-      document.getElementById("sFechaInicio").value = "";
-      document.getElementById("sFechaFin").value = "";
-      await cargarSueldo();
+    function cerrarModalNotion() {
+      document.getElementById("notionModalBackdrop").classList.add("hidden");
+    }
+
+    async function guardarModalNotion() {
+      const id = document.getElementById("mId").value;
+      const patch = {
+        guardia: document.getElementById("mGuardia").value,
+        fechaInicio: document.getElementById("mFechaInicio").value || null,
+        fechaFin: document.getElementById("mFechaFin").value || null,
+        guardiasMonto: Number(document.getElementById("mMonto").value || 0),
+        sueldo1: Number(document.getElementById("mSueldo1").value || 0),
+        sueldo2: Number(document.getElementById("mSueldo2").value || 0),
+        pagado: document.getElementById("mPagado").value,
+        nombre: document.getElementById("mNombre").value.trim(),
+      };
+      cerrarModalNotion();
+      await guardarPropiedadSueldo(id, patch);
+    }
+
+    async function eliminarDesdeModalNotion() {
+      const id = document.getElementById("mId").value;
+      cerrarModalNotion();
+      await eliminarRegistroSueldo(id);
     }
 
     async function cargarPlantillaSueldoBase() {
@@ -1396,8 +1710,7 @@
 
     async function togglePagadoSueldo(id, actual) {
       const siguiente = actual === "PAGADO" ? "EN ESPERA" : "PAGADO";
-      await api(`/api/sueldo/${id}`, { method: "PATCH", body: JSON.stringify({ pagado: siguiente }) });
-      await cargarSueldo();
+      await guardarPropiedadSueldo(id, { pagado: siguiente });
     }
 
     async function eliminarRegistroSueldo(id) {

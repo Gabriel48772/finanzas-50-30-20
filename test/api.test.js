@@ -266,5 +266,36 @@ describe("API Multiusuario de Finanzas y Método 50/30/20", () => {
     assert.equal(cobro.body.planGuiado503020.division.necesidades.montoAsignado, 207.75);
     assert.equal(cobro.body.planGuiado503020.division.deseos.montoAsignado, 124.65);
     assert.equal(cobro.body.planGuiado503020.division.ahorro.montoAsignado, 83.1);
+
+    // Crear fila vacía tipo "+ Nueva página" y editar todas sus columnas inline
+    const blank = await request(
+      "/api/sueldo",
+      { method: "POST", body: JSON.stringify({ mes: "2026-12", guardia: "", guardiasMonto: 0 }) },
+      tokenA
+    );
+    assert.equal(blank.status, 201);
+    const blankId = blank.body.registro.id;
+
+    const edited = await request(
+      `/api/sueldo/${blankId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          guardia: "Guardia completa",
+          fechaInicio: "2026-12-05",
+          fechaFin: "2026-12-06",
+          guardiasMonto: 46,
+          sueldo1: 23,
+          sueldo2: 23,
+          nombre: "Fin de semana doble",
+          pagado: "PAGADO",
+        }),
+      },
+      tokenA
+    );
+    assert.equal(edited.status, 200);
+    assert.equal(edited.body.registro.guardia, "Guardia completa");
+    assert.equal(edited.body.registro.sueldo2, 23);
+    assert.equal(edited.body.registro.nombre, "Fin de semana doble");
   });
 });
